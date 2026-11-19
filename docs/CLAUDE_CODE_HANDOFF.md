@@ -260,7 +260,24 @@ Every board on the canvas passes an automated check: no text outside its box and
 - Mobile hero phones scale to fit the screen; nothing important is cut by the screen edge.
 - Add a Playwright check to CI that fails when text sits outside its nearest box or overlaps other text (ignore ellipsised and screen-reader-only text).
 
-**Card concepts (pending the owner's pick).** The "Card concepts" board on Foundations has 8 card styles (agent, tool tile, campaign, client, post ticket, source, clip, draft), each mapped to the screens it would replace. Don't build them until the owner chooses; the canvas will then show them on the screens.
+### 6.10 Card family (approved 2026-11-19, all eight)
+
+Spec board: "Card concepts" on Foundations. Build them as one `Card` family (`src/components/cards/`), each a component with the states shown on the canvas.
+
+| Card | Component | Used on |
+|---|---|---|
+| A Agent | `AgentCard`: photo header (140 px, radius 22), white body with a notch tab holding the ⋮ menu, bot avatar + meta + name, weekly-budget bar, divider, approver avatars + platform stack. Dark variant: photo fills the card, details on a blur panel. | Agents, Command Center "Your agents" |
+| B Tool tile | `ToolTile`: tinted 44 px icon tile, corner edit button or badge, title, 3-line description, soft full-width button | Content Studio tools |
+| C Campaign | `CampaignCard`: title + status chips, stats split by 1 px rules, optional goal bar, divider, owner + delete/edit/open icons | Campaigns & experiments |
+| D Client | `ClientCard`: logo circle, pin toggle, name + meta, focus title, tags, divider, credits + plan, dark Open button | Clients, Agency hub |
+| E Post ticket | `PostTicket`: coloured strip (post ID + date; colour = status), white body overlapping it, workspace, title, status chip, optional note, dashed tear line, platforms + credits + actions | Approvals, Client portal, Mobile approvals |
+| F Source | `SourceCard`: 4:5 photo fills the card, badge, carousel dots, blur panel with name, handle, price and two stats split by a rule | Licensing marketplace (2 columns next to the filters) |
+| G Clip | `ClipCard`: 16:10 photo with a duration tag and status badge, body in one flat colour per clip, title, source, foot (credits or views), quiet translucent button | Exports, Content performance |
+| H Draft | `DraftCard`: inset photo with badge + platform stack, title, 2-line description, three stats split by rules, tags, full-width dark button | Drafts, Content Studio "Recent drafts" |
+
+Strip colours: scheduled/waiting #9DB4FF, approved/posted #9BF0C4, needs approval/partly approved #FFE27A, waiting on you #D6BFFF, failed/overdue #FFB3D9. Clip tints are dark flat colours picked from the clip (e.g. #3B4A2A, #4A2A3A, #2A3A4A). Blur panels are rgba(11,11,20,.5) + 18 px backdrop blur, never a gradient.
+
+Loading states use skeletons in the same shapes (media card, ticket, tile, client card) with the pulse animation. Grids: 3 per row at desktop (min 250–320 px per card), 2 for tickets, 1 on mobile. Text rules from §6.9 apply.
 
 ### 6.8 Brand and delight kit (added 2026-11-19)
 
