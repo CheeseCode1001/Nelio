@@ -206,7 +206,7 @@ Touch targets are at least 44 px. Focus ring: `3px solid #2F5BFF`, offset 2.
 
 | Component | Notes | Base |
 |---|---|---|
-| Button | primary, cta (ink + lime arrow), lime, ai, secondary, ghost, danger; sm/md/lg; icon-only | `Button` (cva variants) |
+| Button | primary, cta (ink + lime arrow), lime, ai, secondary, ghost, danger; sm/md/lg; icon-only. Arrow buttons: the circle is docked at the end and fills the height (see §6.8) | `Button` (cva variants) |
 | Chip / status | blue, lime, ai, ok, warn, err, neutral, ink; icon + word | `Badge` |
 | Sticker | tilted −6 to 6°, 2 px ink border, 3 px hard shadow, pop-in | custom |
 | Card, stat tile, feature panel, sticker card | see Foundations board | `Card` |
@@ -246,6 +246,84 @@ Follow `H_handoff/MOTION.md`: tokens, 14 patterns, `useGSAP` examples.
 - Carousel cross-fade.
 
 Everything is disabled under `prefers-reduced-motion`. The canvas uses CSS keyframes only as a stand-in for the GSAP timelines.
+
+### 6.8 Brand and delight kit (added 2026-11-19)
+
+The owner added these after approval. Canvas boards: **Brand** and **Delight** on the Foundations page; every screen was regenerated with them. Diff the live canvas against `docs/design/E_hifi/canvas/` as CLAUDE.md says, and build what changed.
+
+**Logo: the Nelio mascot.** A fluffy cloud of hair with a face. Files in `docs/design/brand/`: `nelio-mark-black.svg` (default), `nelio-mark-gray.svg` (#8A8F9E, muted), `nelio-mark-white.svg` (on dark or video), `nelio-mark-animated.svg`, `nelio-app-icon.svg`.
+- The face and ear are cut out with a mask, so the background shows through. Never fill them with another colour.
+- Build one `<Logo variant="black|gray|white" animated? wordmark? />` from the SVG. The wordmark "nelio" is the heading font at 800 weight, −0.045em tracking.
+- Animated: the pupils glance left and right and blink; every ~5 s the hair gives a quick shake and each curl breathes slightly out of step. Use it for loading, empty states, the onboarding finish and logo hover. Static under reduced motion.
+- Minimum size: 16 px for the mark, 80 px wide for the lockup. Clear space: a quarter of the mark's height.
+
+**Buttons with an arrow circle.**
+- Heights 40 / 48 / 58 (sm/md/lg). The circle is the height minus 8 (32 / 40 / 50), with a 2 px inset plus the border.
+- Padding is on the left only: 16 / 20 / 24. Gap 14.
+- Circle fill: lime on ink, white on blue, ink on lime and white.
+- Full width: label left, circle right.
+
+**Video cards: full bleed.**
+- The video or thumbnail fills the whole card edge to edge (radius 26, 2 px ink border).
+- Chips sit on top (12 px inset). Title and meta sit on a bottom panel: `rgba(11,11,20,.58)` + 14 px backdrop blur, radius 18, 10 px from the edges.
+- A solid translucent panel, never a gradient scrim. Selection is a 3 px accent border plus a round check in the panel.
+- Used in: Media library tiles, Variants, Marketplace source cards, clip/post previews (Clipping Studio, Post detail, Approval detail, Client approval, Brand kits).
+
+**Toasts: `goey-toast`** (MIT). `npm i goey-toast` (peers: framer-motion, sonner). Alternatively: `npx shadcn@latest add https://goey-toast.vercel.app/r/goey-toaster.json`.
+- Mount `<GooeyToaster position="top-right" />` once in the app shell (mobile: `top-center`). `import 'goey-toast/styles.css'`.
+- Call `gooeyToast.success / error / warning / info / promise`.
+- Fill #FFFFFF (light) / #1A1A1A (dark). Coloured title: success #16A34A, error #E5484D, warning #D97706, info #2F5BFF.
+- Timing: success/info 4 s, warning 6 s; errors persist. Max 3 stacked.
+- Wired on the canvas: Exports (rendered), Upload › Uploading (promise/progress), Post detail › Failed, Approval detail › All approved (Undo), Profile › Saved, Workspace settings › Paused.
+
+**Agent avatars: `bot-avatars`** (MIT, React ≥ 18). `npm i bot-avatars`.
+- `<BotAvatar type color state size />`. One shape + colour per agent:
+  - lime `circle`
+  - pink `blob`
+  - blue `square`
+  - orange `pill`
+  - yellow `blob`
+  - Nelio AI = black `cloud`
+- `state`: `default` when idle, `working` while a job runs, `sleeping` when paused. Canvas 2D, respects reduced motion.
+- The fur shading is part of the library's art. The no-gradient rule still applies to all UI chrome.
+
+**Illustrations: `fun-isometric`** (MIT, Kelvin Adithya). Install with `npx skills add kelvinkn17/skills@fun-isometric`.
+- Copy `kit/fun.ts`, `motions.ts` and `Sticker.tsx` into `src/stickers/` and play the 24 worked icons with `<Sticker icon palette={NELIO} />`.
+- Palette `NELIO = { main: '#2F5BFF', gold: '#FFD43B', tint: '#DCE5FF', ok: '#B6F24A', hot: '#FF4FB8', deep: '#0B0B14' }`.
+- Empty-state mapping:
+
+  | Empty state | Sticker |
+  |---|---|
+  | search | search |
+  | licenses, verify | padlock |
+  | approvals, inbox | mailbox |
+  | analytics | streak |
+  | notifications | bell |
+  | limit | battery |
+  | drafts | notes |
+  | calendar | calendar |
+  | audit, brand | pen |
+  | wallet | coins |
+  | media | folder |
+  | exports | play |
+  | aivideo | camera |
+  | clients, team | chat |
+  | agents | three bot avatars |
+
+- The larger scene illustrations (hero, onboarding, auth) stay as they are.
+- Required credit, shown in the Delight board and to be kept in the repo's credits/README: "Made with fun-isometric by Kelvin Adithya (x.com/KelvinAdithya), heavily inspired by Slush (slush.app), more at skills.klvn.dev/fun-isometric".
+
+**Skeletons: Skullet** (MIT). `npm i skullet`.
+- Use `<Skeleton loading data sample>` from `skullet/react` to wrap the real component, so the loading state takes its exact shape.
+- Set the theme `animation: "pulse"`. The default shimmer is a moving gradient and is not allowed.
+
+**Interface sounds.** One `useSound()` hook plays WebAudio synth tokens; there are no audio files.
+- Tokens: `tap`, `toggleOn`, `toggleOff`, `pop`, `success`, `error`, `notify`, `whoosh` (publish), `undo`. The recipes are in the Delight board, which plays them.
+- Rules:
+  - Under 0.4 s, at 20–40% volume.
+  - Only on direct actions and toasts. Never on hover, scroll or load, or during video playback.
+  - At most one sound per 80 ms.
+- Setting: Settings › Appearance › "Interface sounds" (on by default, with a volume slider), stored per device. Off when Reduce motion is on.
 
 ## 7. Layout and responsive behaviour
 
