@@ -373,6 +373,12 @@ The owner added these after approval. Canvas boards: **Brand** and **Delight** o
 - **Consent and labels are product rules, not copy.** Real people's faces and voices only with verified, revocable consent from that person; public figures, people without consent and minors are blocked with a clear state; every output that changes a face or voice, or shows a generated person, carries the AI-changed chip, content credentials and the platform's AI flag. Agents never use Transform or cloned voices without a person's approval.
 - **Gated.** None of this is built or verified. Keep every Studio feature behind a flag and show the honest gated state until its pipeline is proven. Credit amounts are placeholders until processing costs are measured.
 
+### 6.13 Toast or banner (added 2026-11-19)
+
+- **Toast** = feedback on something the person just did: saved, sent, published, requested, render queued, wrong password or code, too many tries, upload rejected, AI couldn't finish, reconnecting / back online, recording too noisy. Success, warning, error and progress all go here. Top-right under the header on desktop, top full-width on mobile; an action button when there's a next step (Download, Reset, Read again).
+- **Banner** = an ongoing state of the page that stays true until something changes: storage full, plan or seat limits, workspace or agent paused, license expired or revoked, sign-in expiring, trial limits, data delayed, unsaved changes, offline, consent and policy explanations. It sits in the page flow above the content it affects.
+- When a form is rejected, the toast says why and the field itself is marked (red border); don't add a banner as well.
+
 ## 7. Layout and responsive behaviour
 
 - **Breakpoints:**
