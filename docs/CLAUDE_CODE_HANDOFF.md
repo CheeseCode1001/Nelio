@@ -249,6 +249,19 @@ Follow `H_handoff/MOTION.md`: tokens, 14 patterns, `useGSAP` examples.
 
 Everything is disabled under `prefers-reduced-motion`. The canvas uses CSS keyframes only as a stand-in for the GSAP timelines.
 
+### 6.9 Text never overflows (added 2026-11-19)
+
+Every board on the canvas passes an automated check: no text outside its box and no text overlapping other text. Keep it that way in code:
+- Titles clamp at 2 lines (`line-clamp`). Meta, emails and file names: 1 line with an ellipsis. Numbers never break.
+- Chips and buttons never wrap inside; the row that holds them wraps.
+- Every flexible item (`flex: 1 1 <basis>`) also gets `min-width: 0`, so a tab row or long value can't push its column wider than the screen.
+- Cards use `box-sizing: border-box`.
+- Banners with a button wrap the button under the text on narrow screens.
+- Mobile hero phones scale to fit the screen; nothing important is cut by the screen edge.
+- Add a Playwright check to CI that fails when text sits outside its nearest box or overlaps other text (ignore ellipsised and screen-reader-only text).
+
+**Card concepts (pending the owner's pick).** The "Card concepts" board on Foundations has 8 card styles (agent, tool tile, campaign, client, post ticket, source, clip, draft), each mapped to the screens it would replace. Don't build them until the owner chooses; the canvas will then show them on the screens.
+
 ### 6.8 Brand and delight kit (added 2026-11-19)
 
 The owner added these after approval. Canvas boards: **Brand** and **Delight** on the Foundations page; every screen was regenerated with them. Diff the live canvas against `docs/design/E_hifi/canvas/` as CLAUDE.md says, and build what changed.
