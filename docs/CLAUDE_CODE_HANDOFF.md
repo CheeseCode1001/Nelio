@@ -358,6 +358,12 @@ The owner added these after approval. Canvas boards: **Brand** and **Delight** o
   - At most one sound per 80 ms.
 - Setting: Settings › Appearance › "Interface sounds" (on by default, with a volume slider), stored per device. Off when Reduce motion is on.
 
+### 6.11 Sidebar, dialogs and loading skeletons (updated 2026-11-19)
+
+- **Sidebar active item (desktop):** solid accent-blue pill (`--acc`), white filled icon, white label, white badge with blue count. Inactive items stay transparent with a muted label. Same in light and dark.
+- **Dialogs:** the overlay sits above all page content (`z-index: 40`, desktop and mobile), so card chips never show through. Header, body copy and actions are centred; buttons are sized to their labels, never stretched (this includes the public mobile menu sheet: "Log in" and "Start free" side by side). Consent checkboxes that follow form fields align left with the form. No placeholder values in summaries (checkout shows "≈ ₦148,500 at today's rate"). Command palette quick actions have real descriptions, not repeated shortcut letters.
+- **Loading skeletons:** each Loading state is generated from the same screen's Filled layout, so skeletons match it exactly. Keep the page header (title, subtitle, actions) real; below it keep every box, radius and gap, turn text into rounded bars, images and icons into flat grey shapes, and colour fills into the neutral surface. Pulse animation (off under reduced motion), content `aria-hidden`, and one visually hidden `role="status"` "Loading…" label. In code: build skeletons from the real components with a `loading` prop rather than separate placeholder layouts.
+
 ## 7. Layout and responsive behaviour
 
 - **Breakpoints:**
