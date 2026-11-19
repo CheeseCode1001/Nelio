@@ -169,14 +169,16 @@ The meaning of colour is fixed: **blue** = primary action and active nav, **pink
 
 ### 6.3 Spacing, radius, shadow (uniform; the product owner asked for this explicitly)
 
+Tightened on 2026-11-19: padding should be comfortable but not big. Foundations boards use 40 page padding; empty states 32 × 20; dialogs 24.
+
 | Token | Desktop | Mobile (< 768 px) |
 |---|---|---|
-| Page padding | 32 | 16 |
-| Space between page sections | 24 | 16 |
-| Card padding | 20 | 16 |
-| Grid / list gap | 16 | 12 |
+| Page padding | 28 | 16 |
+| Space between page sections | 20 | 16 |
+| Card padding | 18 | 14 |
+| Grid / list gap | 14 | 12 |
 | Top bar padding | 12 × 20 | 12 × 16 |
-| Marketing section padding | 72 × 48 | 40 × 16 |
+| Marketing section padding | 64 × 40 | 40 × 16 |
 
 Radius: chips and buttons 999 (pill), inputs 14, list rows 20, cards 24, panels and dialogs 32, feature panels 36. Bottom sheets use 28 top corners.
 
@@ -212,8 +214,8 @@ Touch targets are at least 44 px. Focus ring: `3px solid #2F5BFF`, offset 2.
 | Card, stat tile, feature panel, sticker card | see Foundations board | `Card` |
 | Banner / top strip | info / ok / warn / err / ai, one action | `Alert` |
 | Empty state | illustration + title + text + CTA (+ secondary), dashed panel | custom |
-| Skeletons | line, stat, card, rows, table, media grid, page head | `Skeleton` |
-| Table | tinted header; becomes stacked rows on mobile or scrolls in its box | `Table` |
+| Skeletons | line, stat, card, rows, data-list cards, media grid, page head | `Skeleton` |
+| Data list (no tables) | **No tables anywhere.** Each record is a horizontal card (radius 20, 14 × 18 padding, 10 px apart). Columns line up on a shared grid: the name column is wider (min 200 px), there is an optional 168 px action column on the right, and each field carries its own small label instead of a header row. Mobile: the name on top, fields in 2 columns, chips full width. The loading state is the same cards as skeletons. | custom `DataList` (CSS grid) |
 | Forms | field, select, textarea, checkbox, radio, toggle, choice card, pill tabs, stepper | `Input`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Tabs` |
 | Dialog → bottom sheet | §6.4 rule 3 | `Dialog` + `Drawer` |
 | Shells | top bar (workspace switcher, search ⌘K, credits pill, Pause all, notifications, account); sidebar (grouped nav + credits card); mobile top bar + bottom tab bar; portal / creator / admin variants | custom |
@@ -328,7 +330,7 @@ The owner added these after approval. Canvas boards: **Brand** and **Delight** o
 ## 7. Layout and responsive behaviour
 
 - **Breakpoints:**
-  - **< 768 px:** mobile layout. Bottom tab bar (Home, Activity, Approvals, Calendar, More) and mobile top bar. Sidebars become the More menu (operator app) or a sideways pill row (creator portal, admin). Grids collapse to 1 column (2 for small tiles). Multi-column layouts stack. Wide tables scroll inside their card.
+  - **< 768 px:** mobile layout. Bottom tab bar (Home, Activity, Approvals, Calendar, More) and mobile top bar. Sidebars become the More menu (operator app) or a sideways pill row (creator portal, admin). Grids collapse to 1 column (2 for small tiles). Multi-column layouts stack. Data lists are horizontal cards that reflow to 2-column fields.
   - **768–1279 px:** tablet. Collapsible sidebar (B §3.3).
   - **≥ 1280 px:** desktop as drawn at 1440.
 - **Surfaces** (B §2):
