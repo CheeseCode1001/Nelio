@@ -317,6 +317,7 @@ The owner added these after approval. Canvas boards: **Brand** and **Delight** o
   - yellow `blob`
   - Nelio AI = black `cloud`
 - `state`: `default` when idle, `working` while a job runs, `sleeping` when paused. Canvas 2D, respects reduced motion.
+- Look (updated 2026-11-19): bright plush with a satin sheen. Pass these props on every colour bot: `brightness={1.25} saturation={2.1} shadow={0.6} highlight={1.9} lightFront={55} shine={2} sheen={1.8} rim={1.2} backSoftness={0.6}`. Nelio AI's black cloud keeps its colour with `brightness={0.85} saturation={1.2} shadow={1.1} highlight={1.6} shine={1.8} sheen={0.45} rim={0.9} backSoftness={0.4}`.
 - The fur shading is part of the library's art. The no-gradient rule still applies to all UI chrome.
 
 **Illustrations: `fun-isometric`** (MIT, Kelvin Adithya). Install with `npx skills add kelvinkn17/skills@fun-isometric`.
