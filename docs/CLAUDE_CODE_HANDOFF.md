@@ -380,6 +380,16 @@ The owner added these after approval. Canvas boards: **Brand** and **Delight** o
 - **Banner** = an ongoing state of the page that stays true until something changes: storage full, plan or seat limits, workspace or agent paused, license expired or revoked, sign-in expiring, trial limits, data delayed, unsaved changes, offline, consent and policy explanations. It sits in the page flow above the content it affects.
 - When a form is rejected, the toast says why and the field itself is marked (red border); don't add a banner as well.
 
+### 6.14 Form controls are shadcn/ui (added 2026-11-20)
+
+- Every text input, textarea, select and multi-select uses the **shadcn/ui** component, themed with Nelio tokens. Don't hand-roll these and don't use native `<select>`.
+  - Input, Textarea, Label: `components/ui/input`, `textarea`, `label`.
+  - Select: shadcn `Select` (Radix), with trigger, content, and items that show a check on the chosen one.
+  - Multi-select: shadcn `Popover` + `Command` with checkbox items and a search box. Chosen values show as `Badge`s (secondary) in the trigger, each with a remove ×.
+- Theme: `--radius` 10px, control height 44px (touch target, raised from shadcn's h-9), 1px `--input` border, 3px focus ring in the accent tint, and destructive border plus ring for errors. Label 14px/600; hint and error text 13px below the control.
+- Reference board: Foundations › `FormControls` shows every state (default, placeholder, focus, error, hint, password, textarea, select closed/open/placeholder, multi-select closed/open/empty).
+- Not covered by this rule: search bars, the Nelio AI prompt box, the command palette and the 6-digit code inputs keep their own designs.
+
 ## 7. Layout and responsive behaviour
 
 - **Breakpoints:**
