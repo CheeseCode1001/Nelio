@@ -75,7 +75,7 @@ There's no application code yet. Milestone 1 creates the monorepo (Master Prompt
   | 12 · Platform admin | AD-* |
   | 13 · System & overlays | SY-*, command palette, menus, errors, PWA, offline |
   | 14 · Mobile | Native-style mobile app screens MB-* (future Expo app and PWA quick actions) |
-  | 15 · Dark theme | Dark parity reference |
+  | 15 · Light theme | Light parity reference (dark is the default) |
 
 - **Every row is one screen.** Its title note gives the screen ID and name, for example "APP-01 Command Center".
   - On the left are its **desktop boards (1440 px)**, in this order: Filled, Empty (with illustration), Loading (skeleton), then that screen's edge states (Paused, Trial, Payment failed, Error, Limit, and so on).
@@ -100,7 +100,7 @@ Keep it updated every milestone.
 | Master Prompt 2 milestone | Screens (IDs) that must look exactly like the design |
 |---|---|
 | 1. Scaffolding, auth, roles, tenancy | AU-01–AU-07 (sign up, log in, verify email, reset, two-step, accept invitation, join as content owner), APP-07 Workspace switcher, SY-08 Account menu, SY-03/04/05 Not found / Access denied / Server error |
-| 2. Design-faithful frontend + PWA | Foundations (components, icons, illustrations); all shells (top bar, sidebar, mobile top bar + bottom tabs); M-01–M-08 public site; ON-01–ON-05 + ON-FLOW onboarding; APP-01 Command Center (all states); SY-01 PWA install, SY-02 Offline; SY-07 Command palette; ST-03 Appearance (Light/Dark/System) |
+| 2. Design-faithful frontend + PWA | Foundations (components, icons, illustrations); all shells (top bar, sidebar, mobile top bar + bottom tabs); M-01–M-08 public site; ON-01–ON-05 + ON-FLOW onboarding; APP-01 Command Center (all states); SY-01 PWA install, SY-02 Offline; SY-07 Command palette; ST-03 Appearance (Dark/Light/System, Dark default) |
 | 3. Jobs, agents, activity, notifications | APP-02 AI Strategist, APP-03 AI Activity Center, APP-04 Agents, APP-05 Agent detail, APP-06 Create agent, NT-01 Notifications (page, panel, push prompt), SY-09 Pause all confirm |
 | 4. Media pipeline | CL-01 Media library, CL-02 Upload, CL-03 Clipping Studio (incl. estimate/queued/blocked), CL-04 Batch variants, CL-05 Exports, CS-01 Content Studio, CS-02 Post composer, CS-03 Original AI video (gated), ST-06 Brand kits, ST-07 AI & processing |
 | 5. Licensing + creator portal | LI-01 Marketplace, LI-02 Source detail & terms, LI-03 Request / accept license, LI-04 My licenses, LI-05 Creator portal overview, LI-06 Verification, LI-07 Licensing terms, LI-08 Usage audit, LI-09 Revoke a license, LI-10 Payouts ("coming later") |
@@ -108,7 +108,7 @@ Keep it updated every milestone.
 | 7. Agency, client approvals, analytics | AG-01 Agency hub, AG-02 Client workspaces, AG-03 Client workspace settings, AG-04 Team & invitations, AG-05 Roles & permissions, AG-06 Audit log, CP-01/CP-02 Client portal, PB-04/PB-05 Approvals, AN-01–AN-04 Analytics, ST-05 Workspace members |
 | 8. Billing | BI-01 Plan & usage, BI-02 Plans & checkout (checkout / processing / success / declined), BI-03 Credit ledger, BI-04 Top-ups, BI-05 Spend limits, BI-06 Invoices, BI-07 Payment failure, BI-08 Trial status |
 | 9. Hardening | ST-01 Profile, ST-02 Security, ST-04 Notification preferences, ST-09 Privacy & data (export/delete), ST-10 Workspace settings, AD-01–AD-09 Platform admin (ops, jobs & dead-letter, audit search, license review, support access, abuse, diagnostics, feature flags, global pause), SY-06 Maintenance |
-| 10. Release | M-08 Status, journeys J-01–J-15 walked end to end on staging, full accessibility pass, Dark parity (page 15) |
+| 10. Release | M-08 Status, journeys J-01–J-15 walked end to end on staging, full accessibility pass, Light parity (page 15) |
 
 MB-01–MB-13 (page 14) are a reference for the later Expo app. The PWA uses the responsive mobile boards that sit beside each desktop screen.
 
@@ -131,7 +131,7 @@ MB-01–MB-13 (page 14) are a reference for the later Expo app. The PWA uses the
 | D-16 | Agency workspaces, client login and direct client approvals from launch. |
 | D-19 | Animation uses **GSAP** (`gsap`, `@gsap/react`, ScrollTrigger) as specified in `MOTION.md`, with reduced motion respected. |
 | D-20 | **Flat colour only. No gradients, glows or glassmorphism.** |
-| D-21 | **Light theme is the default.** Dark has full parity. System follows the OS. The choice is persisted. |
+| D-21 | **Dark theme is the default** (changed 28 Nov 2026). Light has full parity. System follows the OS. The choice is persisted. |
 | D-22 | Every data screen has Filled, Empty (illustration) and Loading (skeleton) states plus its own states, and they must be built, not just the happy path. |
 | AS-B1 | Approval invalidation: an edit to shared media (cut, burned captions, audio) invalidates every platform's approval. An edit to one platform's text invalidates only that platform. |
 | AS-B2 | The trial starts without a payment card. |
@@ -142,7 +142,7 @@ MB-01–MB-13 (page 14) are a reference for the later Expo app. The PWA uses the
 
 ### 6.1 Tokens
 
-`docs/design/H_handoff/tokens.json` is the single source. Generate CSS variables (`:root` = light, `[data-theme="dark"]` = dark) and map them into `tailwind.config` (`colors.bg`, `colors.surface-1..3`, `colors.border`, `colors.text`, `colors.muted`, `colors.accent`, `colors.accent-tint`, `colors.lime`, `colors.ai` and so on).
+`docs/design/H_handoff/tokens.json` is the single source. Generate CSS variables (`:root` = dark, `[data-theme="light"]` = light) and map them into `tailwind.config` (`colors.bg`, `colors.surface-1..3`, `colors.border`, `colors.text`, `colors.muted`, `colors.accent`, `colors.accent-tint`, `colors.lime`, `colors.ai` and so on).
 
 | Role | Light | Dark |
 |---|---|---|
@@ -490,3 +490,16 @@ The owner added these after approval. Canvas boards: **Brand** and **Delight** o
 
    Then start Milestone 1. Build `packages/ui` from `tokens.json` and the Foundations page early, because every screen depends on it.
 5. Report per milestone exactly as Master Prompt 2 requires: commands, real test results, real vs mocked integrations, risks and demo steps.
+
+### 6.15 Image-led, dark-first look (informed by Higgsfield, 28 Nov 2026)
+
+The owner asked for a more professional, image-rich feel, modelled on how Higgsfield presents its product, while keeping every Nelio component. What changed and how to build it:
+
+- **Dark first.** `#0D0E10` page, surfaces `#16171A / #1D1F23 / #272A2F`, border `#2B2E34`. Photos and video carry the colour; blue stays the action colour.
+- **Photo heroes.** Public pages open on a full-bleed photo with a flat translucent scrim `rgba(13,14,16,.58)` (`PhotoBand`), or a 2×2 photo collage with one of our illustrations pinned on it (`PhotoCollage`). Never a gradient scrim.
+- **Featured strip** under the home hero: six compact tiles (icon chip, playful badge, title, one line), like Higgsfield's model/feature strip (`FeatureStrip`).
+- **Media cards everywhere content exists:** tool tiles, persona cards (tall photo, text on a blur panel), feature cards with a photo header (`ImgCard`), and a community-style project grid with filter pills ("Made with Nelio", `ProjectCard` + `PillFilters`). Text over photos always sits on a flat `rgba(11,11,20,.58)` + blur panel.
+- **Footer directory:** a Studio column (Clipping Studio, Editor, Generate, Transform, Voice Lab, Translate) ahead of Product, Use cases, Company, Legal.
+- **Kept as-is (do not restyle):** logo and mascot, type (Plus Jakarta Sans + Inter), buttons, illustrations, skeleton loaders, card family A–H, toasts, form controls. **Tags and badges stay playful** (sticker style, slight tilt, hard outline).
+- The "Made with Nelio" gallery is sample content and says so. Show real creator projects only after creators opt in.
+- Images: Unsplash photos served from canvas assets. In production use our own licensed media or opted-in creator content, never hotlinks.

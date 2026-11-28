@@ -7,7 +7,7 @@ Start here:
    - Nelio Studio canvas: https://claude.ai/artifact/SvKwDjia8PLUWyY7b16Stn (offline copy: `docs/design/E_hifi/canvas-studio/`), with the Studio feature plan at https://claude.ai/artifact/65M4cHQBPnNAhd3D8ZDC7Y.
 
 Non-negotiables:
-- The design is approved. Don't redesign it. Light theme is the default; flat colour only (no gradients).
+- The design is approved. Don't redesign it. Dark theme is the default (light is the alternate, with full parity); flat colour only (no gradients). The look is image-led and professional (handoff §6.15); tags/badges stay playful.
 - The product never names AI, voice, video, transcription or media vendors. The AI is "Nelio AI".
 - Every screen ships Filled, Empty, Loading and its edge states, desktop and mobile (modals become bottom sheets on mobile).
 - Never claim an integration, payment provider or feature works until it's verified. Show the honest gated state.
