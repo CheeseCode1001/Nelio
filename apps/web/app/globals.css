@@ -211,7 +211,9 @@ html[data-motion="reduce"] .n-sticker img { visibility: hidden; }
 
 /* Loading states that keep the real layout (Ghost, refresh of 20 Nov 2026): text becomes flat grey blocks shaped like
    the words, pictures and icons go flat grey, and everything pulses gently. Still under reduced motion. */
-.n-ghost { --n-ghost-fill: var(--color-surface-3); pointer-events: none; user-select: none; }
+/* Skeleton block colour as drawn on the loading boards: #DFE3EC in Light, #2A2F3D in Dark. */
+.n-ghost { --n-ghost-fill: #DFE3EC; pointer-events: none; user-select: none; }
+[data-theme="dark"] .n-ghost { --n-ghost-fill: #2A2F3D; }
 .n-ghost * { color: transparent !important; text-decoration: none !important; caret-color: transparent; box-shadow: none !important; border-color: var(--color-border) !important; }
 /* Coloured panels, chips and buttons go neutral: the layout shows, not the colour. */
 .n-ghost :is([class*="bg-"]:not([class*="bg-surface-1"]):not([class*="bg-transparent"]):not([class*="bg-white"]), [style*="background"]) { background-color: var(--color-surface-2) !important; }

@@ -85,7 +85,7 @@
   },
   {
    "id": "dark",
-   "name": "15 \u00b7 Dark theme"
+   "name": "15 \u00b7 Light theme"
   }
  ],
  "boards": {
@@ -316,7 +316,7 @@
    "x": 0,
    "y": 520,
    "w": 1440,
-   "h": 6200,
+   "h": 8700,
    "title": "M-01 Home",
    "page": "public",
    "expand": "fill"
@@ -325,7 +325,7 @@
    "x": 1520,
    "y": 520,
    "w": 1440,
-   "h": 2700,
+   "h": 3000,
    "title": "M-02 Product",
    "page": "public",
    "expand": "fill"
@@ -334,23 +334,23 @@
    "x": 3040,
    "y": 520,
    "w": 1440,
-   "h": 2100,
+   "h": 3300,
    "title": "M-03 Use cases",
    "page": "public",
    "expand": "fill"
   },
   "Pricing.dc.html": {
    "x": 0,
-   "y": 6880,
+   "y": 9380,
    "w": 1440,
-   "h": 2500,
+   "h": 2800,
    "title": "M-04 Pricing",
    "page": "public",
    "expand": "fill"
   },
   "Licensing.dc.html": {
    "x": 1520,
-   "y": 6880,
+   "y": 9380,
    "w": 1440,
    "h": 2400,
    "title": "M-05 Licensing & Creator Partners",
@@ -359,7 +359,7 @@
   },
   "FAQ.dc.html": {
    "x": 3040,
-   "y": 6880,
+   "y": 9380,
    "w": 1440,
    "h": 1900,
    "title": "M-06 FAQ",
@@ -368,7 +368,7 @@
   },
   "Legal.dc.html": {
    "x": 0,
-   "y": 9540,
+   "y": 12340,
    "w": 1440,
    "h": 1700,
    "title": "M-07 Legal",
@@ -377,7 +377,7 @@
   },
   "Status.dc.html": {
    "x": 0,
-   "y": 11700,
+   "y": 14500,
    "w": 1440,
    "h": 1700,
    "title": "M-08 Status",
@@ -386,43 +386,43 @@
   },
   "Home-Mobile.dc.html": {
    "x": 1520,
-   "y": 11700,
+   "y": 14500,
    "w": 924,
-   "h": 10680,
+   "h": 14930,
    "title": "M-01 Home \u00b7 Mobile",
    "page": "public",
    "expand": "fill"
   },
   "Product-Mobile.dc.html": {
    "x": 2524,
-   "y": 11700,
+   "y": 14500,
    "w": 486,
-   "h": 4730,
+   "h": 5240,
    "title": "M-02 Product \u00b7 Mobile",
    "page": "public",
    "expand": "fill"
   },
   "UseCases-Mobile.dc.html": {
    "x": 3090,
-   "y": 11700,
+   "y": 14500,
    "w": 486,
-   "h": 3710,
+   "h": 5750,
    "title": "M-03 Use cases \u00b7 Mobile",
    "page": "public",
    "expand": "fill"
   },
   "Pricing-Mobile.dc.html": {
    "x": 3656,
-   "y": 11700,
+   "y": 14500,
    "w": 486,
-   "h": 4390,
+   "h": 4900,
    "title": "M-04 Pricing \u00b7 Mobile",
    "page": "public",
    "expand": "fill"
   },
   "Licensing-Mobile.dc.html": {
    "x": 4222,
-   "y": 11700,
+   "y": 14500,
    "w": 486,
    "h": 4220,
    "title": "M-05 Licensing & Creator Partners \u00b7 Mobile",
@@ -431,7 +431,7 @@
   },
   "FAQ-Mobile.dc.html": {
    "x": 4788,
-   "y": 11700,
+   "y": 14500,
    "w": 486,
    "h": 3370,
    "title": "M-06 FAQ \u00b7 Mobile",
@@ -440,7 +440,7 @@
   },
   "Legal-Mobile.dc.html": {
    "x": 5354,
-   "y": 11700,
+   "y": 14500,
    "w": 486,
    "h": 3030,
    "title": "M-07 Legal \u00b7 Mobile",
@@ -449,7 +449,7 @@
   },
   "Status-Mobile.dc.html": {
    "x": 5920,
-   "y": 11700,
+   "y": 14500,
    "w": 486,
    "h": 3030,
    "title": "M-08 Status \u00b7 Mobile",
@@ -875,7 +875,7 @@
    "x": 0,
    "y": 820,
    "w": 1440,
-   "h": 1650,
+   "h": 1950,
    "title": "APP-01 Command Center \u00b7 Filled",
    "page": "core",
    "expand": "fill"
@@ -884,7 +884,7 @@
    "x": 1520,
    "y": 820,
    "w": 1440,
-   "h": 1500,
+   "h": 1800,
    "title": "APP-01 Command Center \u00b7 Empty",
    "page": "core",
    "expand": "fill"
@@ -902,7 +902,7 @@
    "x": 4560,
    "y": 820,
    "w": 1440,
-   "h": 1650,
+   "h": 1950,
    "title": "APP-01 Command Center \u00b7 Workspace paused",
    "page": "core",
    "expand": "fill"
@@ -911,7 +911,7 @@
    "x": 6080,
    "y": 820,
    "w": 1440,
-   "h": 1650,
+   "h": 1950,
    "title": "APP-01 Command Center \u00b7 Trial",
    "page": "core",
    "expand": "fill"
@@ -920,7 +920,7 @@
    "x": 7600,
    "y": 820,
    "w": 1440,
-   "h": 1650,
+   "h": 1950,
    "title": "APP-01 Command Center \u00b7 Payment failed",
    "page": "core",
    "expand": "fill"
@@ -929,14 +929,14 @@
    "x": 9120,
    "y": 820,
    "w": 2676,
-   "h": 3275,
+   "h": 3845,
    "title": "APP-01 Command Center \u00b7 Mobile",
    "page": "core",
    "expand": "fill"
   },
   "Strategist.dc.html": {
    "x": 0,
-   "y": 4555,
+   "y": 5125,
    "w": 1440,
    "h": 1300,
    "title": "APP-02 AI Strategist \u00b7 Filled",
@@ -945,7 +945,7 @@
   },
   "Strategist-Empty.dc.html": {
    "x": 1520,
-   "y": 4555,
+   "y": 5125,
    "w": 1440,
    "h": 1200,
    "title": "APP-02 AI Strategist \u00b7 Empty",
@@ -954,7 +954,7 @@
   },
   "Strategist-Thinking.dc.html": {
    "x": 3040,
-   "y": 4555,
+   "y": 5125,
    "w": 1440,
    "h": 1300,
    "title": "APP-02 AI Strategist \u00b7 Thinking",
@@ -963,7 +963,7 @@
   },
   "Strategist-Error.dc.html": {
    "x": 4560,
-   "y": 4555,
+   "y": 5125,
    "w": 1440,
    "h": 1300,
    "title": "APP-02 AI Strategist \u00b7 Error",
@@ -972,7 +972,7 @@
   },
   "Strategist-History.dc.html": {
    "x": 6080,
-   "y": 4555,
+   "y": 5125,
    "w": 1440,
    "h": 900,
    "title": "APP-02 AI Strategist \u00b7 History",
@@ -981,7 +981,7 @@
   },
   "Strategist-Mobile.dc.html": {
    "x": 7600,
-   "y": 4555,
+   "y": 5125,
    "w": 2238,
    "h": 2610,
    "title": "APP-02 AI Strategist \u00b7 Mobile",
@@ -990,7 +990,7 @@
   },
   "Activity.dc.html": {
    "x": 0,
-   "y": 7625,
+   "y": 8195,
    "w": 1440,
    "h": 1250,
    "title": "APP-03 AI Activity Center \u00b7 Filled",
@@ -999,7 +999,7 @@
   },
   "Activity-Empty.dc.html": {
    "x": 1520,
-   "y": 7625,
+   "y": 8195,
    "w": 1440,
    "h": 1250,
    "title": "APP-03 AI Activity Center \u00b7 Empty",
@@ -1008,7 +1008,7 @@
   },
   "Activity-Loading.dc.html": {
    "x": 3040,
-   "y": 7625,
+   "y": 8195,
    "w": 1440,
    "h": 1250,
    "title": "APP-03 AI Activity Center \u00b7 Loading",
@@ -1017,7 +1017,7 @@
   },
   "Activity-Reconnecting.dc.html": {
    "x": 4560,
-   "y": 7625,
+   "y": 8195,
    "w": 1440,
    "h": 1250,
    "title": "APP-03 AI Activity Center \u00b7 Reconnecting",
@@ -1026,7 +1026,7 @@
   },
   "Activity-Synced.dc.html": {
    "x": 6080,
-   "y": 7625,
+   "y": 8195,
    "w": 1440,
    "h": 1250,
    "title": "APP-03 AI Activity Center \u00b7 Back online",
@@ -1035,7 +1035,7 @@
   },
   "Activity-Filtered.dc.html": {
    "x": 7600,
-   "y": 7625,
+   "y": 8195,
    "w": 1440,
    "h": 1250,
    "title": "APP-03 AI Activity Center \u00b7 Filtered: none",
@@ -1044,7 +1044,7 @@
   },
   "Activity-Mobile.dc.html": {
    "x": 9120,
-   "y": 7625,
+   "y": 8195,
    "w": 2676,
    "h": 2515,
    "title": "APP-03 AI Activity Center \u00b7 Mobile",
@@ -1053,7 +1053,7 @@
   },
   "Agents.dc.html": {
    "x": 0,
-   "y": 10600,
+   "y": 11170,
    "w": 1440,
    "h": 1150,
    "title": "APP-04 Agents \u00b7 Filled",
@@ -1062,7 +1062,7 @@
   },
   "Agents-Empty.dc.html": {
    "x": 1520,
-   "y": 10600,
+   "y": 11170,
    "w": 1440,
    "h": 1150,
    "title": "APP-04 Agents \u00b7 Empty",
@@ -1071,7 +1071,7 @@
   },
   "Agents-Loading.dc.html": {
    "x": 3040,
-   "y": 10600,
+   "y": 11170,
    "w": 1440,
    "h": 1150,
    "title": "APP-04 Agents \u00b7 Loading",
@@ -1080,7 +1080,7 @@
   },
   "Agents-Limit.dc.html": {
    "x": 4560,
-   "y": 10600,
+   "y": 11170,
    "w": 1440,
    "h": 1150,
    "title": "APP-04 Agents \u00b7 Plan limit",
@@ -1089,7 +1089,7 @@
   },
   "Agents-Mobile.dc.html": {
    "x": 6080,
-   "y": 10600,
+   "y": 11170,
    "w": 1800,
    "h": 2325,
    "title": "APP-04 Agents \u00b7 Mobile",
@@ -1098,7 +1098,7 @@
   },
   "AgentDetail.dc.html": {
    "x": 0,
-   "y": 13385,
+   "y": 13955,
    "w": 1440,
    "h": 1300,
    "title": "APP-05 Agent detail \u00b7 Filled",
@@ -1107,7 +1107,7 @@
   },
   "AgentDetail-Budget.dc.html": {
    "x": 1520,
-   "y": 13385,
+   "y": 13955,
    "w": 1440,
    "h": 1300,
    "title": "APP-05 Agent detail \u00b7 Budget tab",
@@ -1116,7 +1116,7 @@
   },
   "AgentDetail-Destinations.dc.html": {
    "x": 3040,
-   "y": 13385,
+   "y": 13955,
    "w": 1440,
    "h": 1300,
    "title": "APP-05 Agent detail \u00b7 Destinations tab",
@@ -1125,7 +1125,7 @@
   },
   "AgentDetail-Runs.dc.html": {
    "x": 4560,
-   "y": 13385,
+   "y": 13955,
    "w": 1440,
    "h": 1300,
    "title": "APP-05 Agent detail \u00b7 Runs tab",
@@ -1134,7 +1134,7 @@
   },
   "AgentDetail-Loading.dc.html": {
    "x": 6080,
-   "y": 13385,
+   "y": 13955,
    "w": 1440,
    "h": 1100,
    "title": "APP-05 Agent detail \u00b7 Loading",
@@ -1143,7 +1143,7 @@
   },
   "AgentDetail-Reauth.dc.html": {
    "x": 7600,
-   "y": 13385,
+   "y": 13955,
    "w": 1440,
    "h": 1300,
    "title": "APP-05 Agent detail \u00b7 Re-authorize",
@@ -1152,7 +1152,7 @@
   },
   "AgentDetail-Stopped.dc.html": {
    "x": 9120,
-   "y": 13385,
+   "y": 13955,
    "w": 1440,
    "h": 1000,
    "title": "APP-05 Agent detail \u00b7 Stopped",
@@ -1161,7 +1161,7 @@
   },
   "AgentDetail-Mobile.dc.html": {
    "x": 10640,
-   "y": 13385,
+   "y": 13955,
    "w": 3114,
    "h": 2610,
    "title": "APP-05 Agent detail \u00b7 Mobile",
@@ -1170,7 +1170,7 @@
   },
   "CreateAgent-Goal.dc.html": {
    "x": 0,
-   "y": 16455,
+   "y": 17025,
    "w": 1440,
    "h": 1150,
    "title": "APP-06 Create agent \u00b7 1 \u00b7 Goal",
@@ -1179,7 +1179,7 @@
   },
   "CreateAgent-Sources.dc.html": {
    "x": 1520,
-   "y": 16455,
+   "y": 17025,
    "w": 1440,
    "h": 1150,
    "title": "APP-06 Create agent \u00b7 2 \u00b7 Sources",
@@ -1188,7 +1188,7 @@
   },
   "CreateAgent-Destinations.dc.html": {
    "x": 3040,
-   "y": 16455,
+   "y": 17025,
    "w": 1440,
    "h": 1150,
    "title": "APP-06 Create agent \u00b7 3 \u00b7 Destinations",
@@ -1197,7 +1197,7 @@
   },
   "CreateAgent-Budget.dc.html": {
    "x": 4560,
-   "y": 16455,
+   "y": 17025,
    "w": 1440,
    "h": 1150,
    "title": "APP-06 Create agent \u00b7 4 \u00b7 Budget",
@@ -1206,7 +1206,7 @@
   },
   "CreateAgent.dc.html": {
    "x": 6080,
-   "y": 16455,
+   "y": 17025,
    "w": 1440,
    "h": 1150,
    "title": "APP-06 Create agent \u00b7 Filled",
@@ -1215,7 +1215,7 @@
   },
   "CreateAgent-Authorize.dc.html": {
    "x": 7600,
-   "y": 16455,
+   "y": 17025,
    "w": 1440,
    "h": 1150,
    "title": "APP-06 Create agent \u00b7 Authorize autonomous",
@@ -1224,7 +1224,7 @@
   },
   "CreateAgent-Limit.dc.html": {
    "x": 9120,
-   "y": 16455,
+   "y": 17025,
    "w": 1440,
    "h": 1000,
    "title": "APP-06 Create agent \u00b7 Plan limit",
@@ -1233,7 +1233,7 @@
   },
   "CreateAgent-Goal-Mobile.dc.html": {
    "x": 10640,
-   "y": 16455,
+   "y": 17025,
    "w": 3114,
    "h": 2325,
    "title": "APP-06 Create agent \u00b7 Mobile",
@@ -1242,7 +1242,7 @@
   },
   "WorkspaceSwitcher.dc.html": {
    "x": 0,
-   "y": 19240,
+   "y": 19810,
    "w": 1440,
    "h": 950,
    "title": "APP-07 Workspace switcher \u00b7 Filled",
@@ -1251,7 +1251,7 @@
   },
   "WorkspaceSwitcher-Search.dc.html": {
    "x": 1520,
-   "y": 19240,
+   "y": 19810,
    "w": 1440,
    "h": 950,
    "title": "APP-07 Workspace switcher \u00b7 No match",
@@ -1260,7 +1260,7 @@
   },
   "WorkspaceSwitcher-Mobile.dc.html": {
    "x": 3040,
-   "y": 19240,
+   "y": 19810,
    "w": 924,
    "h": 984,
    "title": "APP-07 Workspace switcher \u00b7 Mobile",
@@ -1269,7 +1269,7 @@
   },
   "Notifications.dc.html": {
    "x": 0,
-   "y": 20684,
+   "y": 21254,
    "w": 1440,
    "h": 1050,
    "title": "NT-01 Notifications \u00b7 Filled",
@@ -1278,7 +1278,7 @@
   },
   "Notifications-Empty.dc.html": {
    "x": 1520,
-   "y": 20684,
+   "y": 21254,
    "w": 1440,
    "h": 1050,
    "title": "NT-01 Notifications \u00b7 Empty",
@@ -1287,7 +1287,7 @@
   },
   "Notifications-Loading.dc.html": {
    "x": 3040,
-   "y": 20684,
+   "y": 21254,
    "w": 1440,
    "h": 1050,
    "title": "NT-01 Notifications \u00b7 Loading",
@@ -1296,7 +1296,7 @@
   },
   "Notifications-Panel.dc.html": {
    "x": 4560,
-   "y": 20684,
+   "y": 21254,
    "w": 1440,
    "h": 950,
    "title": "NT-01 Notifications \u00b7 Dropdown panel",
@@ -1305,7 +1305,7 @@
   },
   "Notifications-Push.dc.html": {
    "x": 6080,
-   "y": 20684,
+   "y": 21254,
    "w": 1440,
    "h": 1050,
    "title": "NT-01 Notifications \u00b7 Push prompt",
@@ -1314,7 +1314,7 @@
   },
   "Notifications-Mobile.dc.html": {
    "x": 7600,
-   "y": 20684,
+   "y": 21254,
    "w": 2238,
    "h": 2135,
    "title": "NT-01 Notifications \u00b7 Mobile",
@@ -1577,7 +1577,7 @@
    "x": 0,
    "y": 15220,
    "w": 1440,
-   "h": 1500,
+   "h": 1950,
    "title": "CS-01 Content Studio \u00b7 Filled",
    "page": "clipping",
    "expand": "fill"
@@ -1586,7 +1586,7 @@
    "x": 1520,
    "y": 15220,
    "w": 1440,
-   "h": 1500,
+   "h": 1950,
    "title": "CS-01 Content Studio \u00b7 Empty",
    "page": "clipping",
    "expand": "fill"
@@ -1595,7 +1595,7 @@
    "x": 3040,
    "y": 15220,
    "w": 1440,
-   "h": 1500,
+   "h": 1950,
    "title": "CS-01 Content Studio \u00b7 Loading",
    "page": "clipping",
    "expand": "fill"
@@ -1604,14 +1604,14 @@
    "x": 4560,
    "y": 15220,
    "w": 1362,
-   "h": 2990,
+   "h": 3845,
    "title": "CS-01 Content Studio \u00b7 Mobile",
    "page": "clipping",
    "expand": "fill"
   },
   "Composer.dc.html": {
    "x": 0,
-   "y": 18670,
+   "y": 19525,
    "w": 1440,
    "h": 1350,
    "title": "CS-02 Post composer \u00b7 Filled",
@@ -1620,7 +1620,7 @@
   },
   "Composer-Invalid.dc.html": {
    "x": 1520,
-   "y": 18670,
+   "y": 19525,
    "w": 1440,
    "h": 1350,
    "title": "CS-02 Post composer \u00b7 Text too long",
@@ -1629,7 +1629,7 @@
   },
   "Composer-Nodest.dc.html": {
    "x": 3040,
-   "y": 18670,
+   "y": 19525,
    "w": 1440,
    "h": 1350,
    "title": "CS-02 Post composer \u00b7 No account connected",
@@ -1638,7 +1638,7 @@
   },
   "Composer-Licensed.dc.html": {
    "x": 4560,
-   "y": 18670,
+   "y": 19525,
    "w": 1440,
    "h": 1350,
    "title": "CS-02 Post composer \u00b7 Licensed source",
@@ -1647,7 +1647,7 @@
   },
   "Composer-Mobile.dc.html": {
    "x": 6080,
-   "y": 18670,
+   "y": 19525,
    "w": 1800,
    "h": 2705,
    "title": "CS-02 Post composer \u00b7 Mobile",
@@ -1656,7 +1656,7 @@
   },
   "AIVideo.dc.html": {
    "x": 0,
-   "y": 21835,
+   "y": 22690,
    "w": 1440,
    "h": 1000,
    "title": "CS-03 Original AI video \u00b7 Filled",
@@ -1665,7 +1665,7 @@
   },
   "AIVideo-Mobile.dc.html": {
    "x": 1520,
-   "y": 21835,
+   "y": 22690,
    "w": 486,
    "h": 2040,
    "title": "CS-03 Original AI video \u00b7 Mobile",
@@ -3292,12 +3292,12 @@
    "page": "settings",
    "expand": "fill"
   },
-  "Appearance-Dark.dc.html": {
+  "Appearance-Light.dc.html": {
    "x": 1520,
    "y": 5725,
    "w": 1440,
    "h": 1250,
-   "title": "ST-03 Appearance \u00b7 Dark selected",
+   "title": "ST-03 Appearance \u00b7 Light selected",
    "page": "settings",
    "expand": "fill"
   },
@@ -4218,145 +4218,145 @@
    "title": "MB-13 Mobile \u00b7 Offline \u00b7 Filled",
    "page": "mobile"
   },
-  "Dark-CommandCenter.dc.html": {
+  "Light-CommandCenter.dc.html": {
    "x": 0,
    "y": 520,
    "w": 1440,
-   "h": 1650,
-   "title": "Dark \u00b7 APP-01 Command Center \u00b7 Filled",
+   "h": 1950,
+   "title": "Light \u00b7 APP-01 Command Center \u00b7 Filled",
    "page": "dark",
    "expand": "fill"
   },
-  "Dark-CommandCenter-Empty.dc.html": {
+  "Light-CommandCenter-Empty.dc.html": {
    "x": 1520,
    "y": 520,
    "w": 1440,
-   "h": 1500,
-   "title": "Dark \u00b7 APP-01 Command Center \u00b7 Empty",
+   "h": 1800,
+   "title": "Light \u00b7 APP-01 Command Center \u00b7 Empty",
    "page": "dark",
    "expand": "fill"
   },
-  "Dark-CommandCenter-Loading.dc.html": {
+  "Light-CommandCenter-Loading.dc.html": {
    "x": 3040,
    "y": 520,
    "w": 1440,
    "h": 1300,
-   "title": "Dark \u00b7 APP-01 Command Center \u00b7 Loading",
+   "title": "Light \u00b7 APP-01 Command Center \u00b7 Loading",
    "page": "dark",
    "expand": "fill"
   },
-  "Dark-Activity.dc.html": {
+  "Light-Activity.dc.html": {
    "x": 0,
-   "y": 2330,
+   "y": 2630,
    "w": 1440,
    "h": 1250,
-   "title": "Dark \u00b7 APP-03 AI Activity Center \u00b7 Filled",
+   "title": "Light \u00b7 APP-03 AI Activity Center \u00b7 Filled",
    "page": "dark",
    "expand": "fill"
   },
-  "Dark-ClippingStudio.dc.html": {
+  "Light-ClippingStudio.dc.html": {
    "x": 1520,
-   "y": 2330,
+   "y": 2630,
    "w": 1440,
    "h": 1350,
-   "title": "Dark \u00b7 CL-03 Clipping Studio \u00b7 Filled",
+   "title": "Light \u00b7 CL-03 Clipping Studio \u00b7 Filled",
    "page": "dark",
    "expand": "fill"
   },
-  "Dark-PostDetail.dc.html": {
+  "Light-PostDetail.dc.html": {
    "x": 3040,
-   "y": 2330,
+   "y": 2630,
    "w": 1440,
    "h": 1400,
-   "title": "Dark \u00b7 PB-03 Post detail \u00b7 Filled",
+   "title": "Light \u00b7 PB-03 Post detail \u00b7 Filled",
    "page": "dark",
    "expand": "fill"
   },
-  "Dark-ApprovalDetail.dc.html": {
+  "Light-ApprovalDetail.dc.html": {
    "x": 0,
-   "y": 3890,
+   "y": 4190,
    "w": 1440,
    "h": 1300,
-   "title": "Dark \u00b7 PB-05 Approval detail \u00b7 Filled",
+   "title": "Light \u00b7 PB-05 Approval detail \u00b7 Filled",
    "page": "dark",
    "expand": "fill"
   },
-  "Dark-Analytics.dc.html": {
+  "Light-Analytics.dc.html": {
    "x": 1520,
-   "y": 3890,
+   "y": 4190,
    "w": 1440,
    "h": 1300,
-   "title": "Dark \u00b7 AN-01 Analytics overview \u00b7 Filled",
+   "title": "Light \u00b7 AN-01 Analytics overview \u00b7 Filled",
    "page": "dark",
    "expand": "fill"
   },
-  "Dark-Marketplace.dc.html": {
+  "Light-Marketplace.dc.html": {
    "x": 3040,
-   "y": 3890,
+   "y": 4190,
    "w": 1440,
    "h": 1300,
-   "title": "Dark \u00b7 LI-01 Marketplace \u00b7 Filled",
+   "title": "Light \u00b7 LI-01 Marketplace \u00b7 Filled",
    "page": "dark",
    "expand": "fill"
   },
-  "Dark-Billing.dc.html": {
+  "Light-Billing.dc.html": {
    "x": 0,
-   "y": 5350,
+   "y": 5650,
    "w": 1440,
    "h": 1150,
-   "title": "Dark \u00b7 BI-01 Plan & usage \u00b7 Filled",
+   "title": "Light \u00b7 BI-01 Plan & usage \u00b7 Filled",
    "page": "dark",
    "expand": "fill"
   },
-  "Dark-AgencyHub.dc.html": {
+  "Light-AgencyHub.dc.html": {
    "x": 1520,
-   "y": 5350,
+   "y": 5650,
    "w": 1440,
    "h": 1300,
-   "title": "Dark \u00b7 AG-01 Agency hub \u00b7 Filled",
+   "title": "Light \u00b7 AG-01 Agency hub \u00b7 Filled",
    "page": "dark",
    "expand": "fill"
   },
-  "Dark-OnbAccountType.dc.html": {
+  "Light-OnbAccountType.dc.html": {
    "x": 3040,
-   "y": 5350,
+   "y": 5650,
    "w": 1440,
    "h": 980,
-   "title": "Dark \u00b7 ON-01 Account type \u00b7 Filled",
+   "title": "Light \u00b7 ON-01 Account type \u00b7 Filled",
    "page": "dark",
    "expand": "fill"
   },
-  "Dark-ClientApproval.dc.html": {
+  "Light-ClientApproval.dc.html": {
    "x": 0,
-   "y": 6810,
+   "y": 7110,
    "w": 1440,
    "h": 1100,
-   "title": "Dark \u00b7 CP-02 Client approval detail \u00b7 Filled",
+   "title": "Light \u00b7 CP-02 Client approval detail \u00b7 Filled",
    "page": "dark",
    "expand": "fill"
   },
-  "Dark-MobileHome.dc.html": {
+  "Light-MobileHome.dc.html": {
    "x": 1520,
-   "y": 6810,
+   "y": 7110,
    "w": 390,
    "h": 844,
-   "title": "Dark \u00b7 MB-01 Mobile \u00b7 Home \u00b7 Filled",
+   "title": "Light \u00b7 MB-01 Mobile \u00b7 Home \u00b7 Filled",
    "page": "dark"
   },
-  "Dark-MobileClientApproval.dc.html": {
+  "Light-MobileClientApproval.dc.html": {
    "x": 1990,
-   "y": 6810,
+   "y": 7110,
    "w": 390,
    "h": 844,
-   "title": "Dark \u00b7 MB-08 Mobile \u00b7 Client approval \u00b7 Filled",
+   "title": "Light \u00b7 MB-08 Mobile \u00b7 Client approval \u00b7 Filled",
    "page": "dark"
   },
-  "Dark-MobileApprovals-Empty.dc.html": {
+  "Light-MobileApprovals-Empty.dc.html": {
    "x": 2460,
-   "y": 6810,
+   "y": 7110,
    "w": 390,
    "h": 844,
-   "title": "Dark \u00b7 MB-03 Mobile \u00b7 Approvals \u00b7 Empty",
+   "title": "Light \u00b7 MB-03 Mobile \u00b7 Approvals \u00b7 Empty",
    "page": "dark"
   }
  },
@@ -4699,7 +4699,7 @@
   "Security-Sessions.dc.html",
   "Security-Mobile.dc.html",
   "Appearance.dc.html",
-  "Appearance-Dark.dc.html",
+  "Appearance-Light.dc.html",
   "Appearance-Mobile.dc.html",
   "NotificationPrefs.dc.html",
   "NotificationPrefs-Pushdenied.dc.html",
@@ -4805,22 +4805,22 @@
   "MobileUpload.dc.html",
   "MobileUpload-Uploading.dc.html",
   "MobileOffline.dc.html",
-  "Dark-CommandCenter.dc.html",
-  "Dark-CommandCenter-Empty.dc.html",
-  "Dark-CommandCenter-Loading.dc.html",
-  "Dark-Activity.dc.html",
-  "Dark-ClippingStudio.dc.html",
-  "Dark-PostDetail.dc.html",
-  "Dark-ApprovalDetail.dc.html",
-  "Dark-Analytics.dc.html",
-  "Dark-Marketplace.dc.html",
-  "Dark-Billing.dc.html",
-  "Dark-AgencyHub.dc.html",
-  "Dark-OnbAccountType.dc.html",
-  "Dark-ClientApproval.dc.html",
-  "Dark-MobileHome.dc.html",
-  "Dark-MobileClientApproval.dc.html",
-  "Dark-MobileApprovals-Empty.dc.html",
+  "Light-CommandCenter.dc.html",
+  "Light-CommandCenter-Empty.dc.html",
+  "Light-CommandCenter-Loading.dc.html",
+  "Light-Activity.dc.html",
+  "Light-ClippingStudio.dc.html",
+  "Light-PostDetail.dc.html",
+  "Light-ApprovalDetail.dc.html",
+  "Light-Analytics.dc.html",
+  "Light-Marketplace.dc.html",
+  "Light-Billing.dc.html",
+  "Light-AgencyHub.dc.html",
+  "Light-OnbAccountType.dc.html",
+  "Light-ClientApproval.dc.html",
+  "Light-MobileHome.dc.html",
+  "Light-MobileClientApproval.dc.html",
+  "Light-MobileApprovals-Empty.dc.html",
   "Flow-J-01.dc.html",
   "Flow-J-02.dc.html",
   "Flow-J-03.dc.html",
@@ -4877,7 +4877,7 @@
   },
   "n_M_08": {
    "x": 0,
-   "y": 11400,
+   "y": 14200,
    "text": "M-08 Status",
    "kind": "title1",
    "maxW": 6406,
@@ -5030,7 +5030,7 @@
   },
   "n_APP_02": {
    "x": 0,
-   "y": 4255,
+   "y": 4825,
    "text": "APP-02 AI Strategist",
    "kind": "title1",
    "maxW": 9838,
@@ -5039,7 +5039,7 @@
   },
   "n_APP_03": {
    "x": 0,
-   "y": 7325,
+   "y": 7895,
    "text": "APP-03 AI Activity Center",
    "kind": "title1",
    "maxW": 11796,
@@ -5048,7 +5048,7 @@
   },
   "n_APP_04": {
    "x": 0,
-   "y": 10300,
+   "y": 10870,
    "text": "APP-04 Agents",
    "kind": "title1",
    "maxW": 7880,
@@ -5057,7 +5057,7 @@
   },
   "n_APP_05": {
    "x": 0,
-   "y": 13085,
+   "y": 13655,
    "text": "APP-05 Agent detail",
    "kind": "title1",
    "maxW": 13754,
@@ -5066,7 +5066,7 @@
   },
   "n_APP_06": {
    "x": 0,
-   "y": 16155,
+   "y": 16725,
    "text": "APP-06 Create agent",
    "kind": "title1",
    "maxW": 13754,
@@ -5075,7 +5075,7 @@
   },
   "n_APP_07": {
    "x": 0,
-   "y": 18940,
+   "y": 19510,
    "text": "APP-07 Workspace switcher",
    "kind": "title1",
    "maxW": 3964,
@@ -5084,7 +5084,7 @@
   },
   "n_NT_01": {
    "x": 0,
-   "y": 20384,
+   "y": 20954,
    "text": "NT-01 Notifications",
    "kind": "title1",
    "maxW": 9838,
@@ -5156,7 +5156,7 @@
   },
   "n_CS_02": {
    "x": 0,
-   "y": 18370,
+   "y": 19225,
    "text": "CS-02 Post composer",
    "kind": "title1",
    "maxW": 7880,
@@ -5165,7 +5165,7 @@
   },
   "n_CS_03": {
    "x": 0,
-   "y": 21535,
+   "y": 22390,
    "text": "CS-03 Original AI video",
    "kind": "title1",
    "maxW": 2006,
@@ -5958,7 +5958,7 @@
   "legend_dark": {
    "x": 0,
    "y": 0,
-   "text": "15 \u00b7 Dark theme \u2014 Dark theme reference screens. Every screen supports Light (default), Dark and System via tokens.",
+   "text": "15 \u00b7 Light theme \u2014 Light theme reference screens. Dark is the default; every screen also supports Light and System via tokens.",
    "w": 720,
    "size": "m",
    "fill": "blue",

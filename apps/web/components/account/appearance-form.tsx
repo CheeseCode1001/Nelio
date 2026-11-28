@@ -7,8 +7,8 @@ import { saveAppearanceAction } from "@/lib/actions/preferences";
 type Theme = "light" | "dark" | "system";
 
 const THEMES: { value: Theme; label: string; icon: IconName; bg: string; fg: string; acc: string }[] = [
+  { value: "dark", label: "Dark (default)", icon: "moon", bg: "#0D0E10", fg: "#F5F6F7", acc: "#3D63FF" },
   { value: "light", label: "Light", icon: "sun", bg: "#F4F6FB", fg: "#0B0B14", acc: "#2F5BFF" },
-  { value: "dark", label: "Dark", icon: "moon", bg: "#0B0B14", fg: "#F5F6FA", acc: "#3D63FF" },
   { value: "system", label: "Match system", icon: "monitor", bg: "#E4E8F1", fg: "#5B6175", acc: "#2F5BFF" },
 ];
 

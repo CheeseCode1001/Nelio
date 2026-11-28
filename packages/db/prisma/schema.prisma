@@ -99,7 +99,7 @@ model User {
   email                 String          @unique @db.Citext
   fullName              String          @map("full_name")
   isPlatformAdmin       Boolean         @default(false) @map("is_platform_admin")
-  theme                 ThemePreference @default(light)
+  theme                 ThemePreference @default(dark)
   /// ST-03: turns off animations for this person regardless of the OS setting.
   reduceMotion          Boolean         @default(false) @map("reduce_motion")
   timezone              String          @default("Africa/Lagos")

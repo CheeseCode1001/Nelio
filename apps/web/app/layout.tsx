@@ -24,11 +24,11 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#F4F6FB" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B0B14" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D0E10" },
   ],
 };
 
-// Decision D-21: Light is the default, Dark has full parity, System follows the OS, and the choice is persisted.
+// Decision D-21 (changed 28 Nov 2026): Dark is the default, Light has full parity, System follows the OS, and the choice is persisted.
 // "system" is resolved before first paint (and kept in step with the OS) so there is no flash of the wrong theme.
 const resolveSystemTheme = `(function(){try{var d=document.documentElement;var m=matchMedia("(prefers-color-scheme: dark)");var a=function(){if(d.dataset.themePref==="system"){d.dataset.theme=m.matches?"dark":"light"}};a();m.addEventListener("change",a)}catch(e){}})()`;
 
@@ -37,7 +37,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html
       lang="en"
-      data-theme={theme === "system" ? "light" : theme}
+      data-theme={theme === "system" ? "dark" : theme}
       data-theme-pref={theme}
       data-motion={reduceMotion ? "reduce" : undefined}
       className={`${jakarta.variable} ${inter.variable}`}

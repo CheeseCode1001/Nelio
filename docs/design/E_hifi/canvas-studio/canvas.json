@@ -244,7 +244,7 @@
    "x": 0,
    "y": 820,
    "w": 1440,
-   "h": 1000,
+   "h": 1250,
    "title": "TR-01 Translate home \u00b7 Filled",
    "page": "translate",
    "expand": "fill"
@@ -262,7 +262,7 @@
    "x": 3040,
    "y": 820,
    "w": 1440,
-   "h": 1000,
+   "h": 1250,
    "title": "TR-01 Translate home \u00b7 Loading",
    "page": "translate",
    "expand": "fill"
@@ -271,14 +271,14 @@
    "x": 4560,
    "y": 820,
    "w": 1362,
-   "h": 2040,
+   "h": 2515,
    "title": "TR-01 Translate home \u00b7 Mobile",
    "page": "translate",
    "expand": "fill"
   },
   "Translate-New.dc.html": {
    "x": 0,
-   "y": 3320,
+   "y": 3795,
    "w": 1440,
    "h": 1150,
    "title": "TR-02 New translation \u00b7 Filled",
@@ -287,7 +287,7 @@
   },
   "Translate-New-Noconsent.dc.html": {
    "x": 1520,
-   "y": 3320,
+   "y": 3795,
    "w": 1440,
    "h": 1150,
    "title": "TR-02 New translation \u00b7 Speaker without voice consent",
@@ -296,7 +296,7 @@
   },
   "Translate-New-Estimate.dc.html": {
    "x": 3040,
-   "y": 3320,
+   "y": 3795,
    "w": 1440,
    "h": 1150,
    "title": "TR-02 New translation \u00b7 Estimate",
@@ -305,7 +305,7 @@
   },
   "Translate-New-Mobile.dc.html": {
    "x": 4560,
-   "y": 3320,
+   "y": 3795,
    "w": 1362,
    "h": 2325,
    "title": "TR-02 New translation \u00b7 Mobile",
@@ -314,7 +314,7 @@
   },
   "Translate-Script.dc.html": {
    "x": 0,
-   "y": 6105,
+   "y": 6580,
    "w": 1440,
    "h": 1100,
    "title": "TR-03 Script review \u00b7 Filled",
@@ -323,7 +323,7 @@
   },
   "Translate-Script-Editing.dc.html": {
    "x": 1520,
-   "y": 6105,
+   "y": 6580,
    "w": 1440,
    "h": 1100,
    "title": "TR-03 Script review \u00b7 Editing a line",
@@ -332,7 +332,7 @@
   },
   "Translate-Script-Toolong.dc.html": {
    "x": 3040,
-   "y": 6105,
+   "y": 6580,
    "w": 1440,
    "h": 1100,
    "title": "TR-03 Script review \u00b7 Line too long",
@@ -341,7 +341,7 @@
   },
   "Translate-Script-Mobile.dc.html": {
    "x": 4560,
-   "y": 6105,
+   "y": 6580,
    "w": 1362,
    "h": 2230,
    "title": "TR-03 Script review \u00b7 Mobile",
@@ -350,7 +350,7 @@
   },
   "Translate-Versions.dc.html": {
    "x": 0,
-   "y": 8795,
+   "y": 9270,
    "w": 1440,
    "h": 1050,
    "title": "TR-04 Language versions \u00b7 Filled",
@@ -359,7 +359,7 @@
   },
   "Translate-Versions-Rendering.dc.html": {
    "x": 1520,
-   "y": 8795,
+   "y": 9270,
    "w": 1440,
    "h": 1050,
    "title": "TR-04 Language versions \u00b7 Rendering",
@@ -368,7 +368,7 @@
   },
   "Translate-Versions-Failed.dc.html": {
    "x": 3040,
-   "y": 8795,
+   "y": 9270,
    "w": 1440,
    "h": 1050,
    "title": "TR-04 Language versions \u00b7 One language failed",
@@ -377,7 +377,7 @@
   },
   "Translate-Versions-Mobile.dc.html": {
    "x": 4560,
-   "y": 8795,
+   "y": 9270,
    "w": 1362,
    "h": 2135,
    "title": "TR-04 Language versions \u00b7 Mobile",
@@ -388,7 +388,7 @@
    "x": 0,
    "y": 820,
    "w": 1440,
-   "h": 1000,
+   "h": 1250,
    "title": "VL-01 Voice Lab \u00b7 Filled",
    "page": "voicelab",
    "expand": "fill"
@@ -406,7 +406,7 @@
    "x": 3040,
    "y": 820,
    "w": 1440,
-   "h": 1000,
+   "h": 1250,
    "title": "VL-01 Voice Lab \u00b7 Loading",
    "page": "voicelab",
    "expand": "fill"
@@ -415,14 +415,14 @@
    "x": 4560,
    "y": 820,
    "w": 1362,
-   "h": 2040,
+   "h": 2515,
    "title": "VL-01 Voice Lab \u00b7 Mobile",
    "page": "voicelab",
    "expand": "fill"
   },
   "VoiceLab-Clone.dc.html": {
    "x": 0,
-   "y": 3320,
+   "y": 3795,
    "w": 1440,
    "h": 1000,
    "title": "VL-02 Clone my voice \u00b7 Filled",
@@ -431,7 +431,7 @@
   },
   "VoiceLab-Clone-Mic.dc.html": {
    "x": 1520,
-   "y": 3320,
+   "y": 3795,
    "w": 1440,
    "h": 1000,
    "title": "VL-02 Clone my voice \u00b7 Mic permission",
@@ -440,7 +440,7 @@
   },
   "VoiceLab-Clone-Noisy.dc.html": {
    "x": 3040,
-   "y": 3320,
+   "y": 3795,
    "w": 1440,
    "h": 1000,
    "title": "VL-02 Clone my voice \u00b7 Too noisy",
@@ -449,7 +449,7 @@
   },
   "VoiceLab-Clone-Noconsent.dc.html": {
    "x": 4560,
-   "y": 3320,
+   "y": 3795,
    "w": 1440,
    "h": 1000,
    "title": "VL-02 Clone my voice \u00b7 Consent line missing",
@@ -458,7 +458,7 @@
   },
   "VoiceLab-Clone-Processing.dc.html": {
    "x": 6080,
-   "y": 3320,
+   "y": 3795,
    "w": 1440,
    "h": 1000,
    "title": "VL-02 Clone my voice \u00b7 Processing",
@@ -467,7 +467,7 @@
   },
   "VoiceLab-Clone-Ready.dc.html": {
    "x": 7600,
-   "y": 3320,
+   "y": 3795,
    "w": 1440,
    "h": 1000,
    "title": "VL-02 Clone my voice \u00b7 Ready",
@@ -476,7 +476,7 @@
   },
   "VoiceLab-Clone-Mobile.dc.html": {
    "x": 9120,
-   "y": 3320,
+   "y": 3795,
    "w": 2676,
    "h": 2040,
    "title": "VL-02 Clone my voice \u00b7 Mobile",
@@ -485,7 +485,7 @@
   },
   "VoiceLab-Change.dc.html": {
    "x": 0,
-   "y": 5820,
+   "y": 6295,
    "w": 1440,
    "h": 1000,
    "title": "VL-03 Change a voice \u00b7 Filled",
@@ -494,7 +494,7 @@
   },
   "VoiceLab-Change-Rendering.dc.html": {
    "x": 1520,
-   "y": 5820,
+   "y": 6295,
    "w": 1440,
    "h": 1000,
    "title": "VL-03 Change a voice \u00b7 Rendering",
@@ -503,7 +503,7 @@
   },
   "VoiceLab-Change-Done.dc.html": {
    "x": 3040,
-   "y": 5820,
+   "y": 6295,
    "w": 1440,
    "h": 1000,
    "title": "VL-03 Change a voice \u00b7 Done",
@@ -512,7 +512,7 @@
   },
   "VoiceLab-Change-Mobile.dc.html": {
    "x": 4560,
-   "y": 5820,
+   "y": 6295,
    "w": 1362,
    "h": 2040,
    "title": "VL-03 Change a voice \u00b7 Mobile",
@@ -521,7 +521,7 @@
   },
   "VoiceLab-Tts.dc.html": {
    "x": 0,
-   "y": 8320,
+   "y": 8795,
    "w": 1440,
    "h": 950,
    "title": "VL-04 Text to voice \u00b7 Filled",
@@ -530,7 +530,7 @@
   },
   "VoiceLab-Tts-Generating.dc.html": {
    "x": 1520,
-   "y": 8320,
+   "y": 8795,
    "w": 1440,
    "h": 950,
    "title": "VL-04 Text to voice \u00b7 Generating",
@@ -539,7 +539,7 @@
   },
   "VoiceLab-Tts-Mobile.dc.html": {
    "x": 3040,
-   "y": 8320,
+   "y": 8795,
    "w": 924,
    "h": 1945,
    "title": "VL-04 Text to voice \u00b7 Mobile",
@@ -548,7 +548,7 @@
   },
   "VoiceLab-Request.dc.html": {
    "x": 0,
-   "y": 10725,
+   "y": 11200,
    "w": 1440,
    "h": 1150,
    "title": "VL-05 Request a voice \u00b7 Filled",
@@ -557,7 +557,7 @@
   },
   "VoiceLab-Request-Sent.dc.html": {
    "x": 1520,
-   "y": 10725,
+   "y": 11200,
    "w": 1440,
    "h": 1150,
    "title": "VL-05 Request a voice \u00b7 Invite sent",
@@ -566,7 +566,7 @@
   },
   "VoiceLab-Request-Declined.dc.html": {
    "x": 3040,
-   "y": 10725,
+   "y": 11200,
    "w": 1440,
    "h": 1150,
    "title": "VL-05 Request a voice \u00b7 Declined",
@@ -575,7 +575,7 @@
   },
   "VoiceLab-Request-Mobile.dc.html": {
    "x": 4560,
-   "y": 10725,
+   "y": 11200,
    "w": 1362,
    "h": 2325,
    "title": "VL-05 Request a voice \u00b7 Mobile",
@@ -584,7 +584,7 @@
   },
   "Likeness.dc.html": {
    "x": 0,
-   "y": 13510,
+   "y": 13985,
    "w": 1440,
    "h": 1100,
    "title": "ST-10 Likeness and voice \u00b7 Filled",
@@ -593,7 +593,7 @@
   },
   "Likeness-Empty.dc.html": {
    "x": 1520,
-   "y": 13510,
+   "y": 13985,
    "w": 1440,
    "h": 950,
    "title": "ST-10 Likeness and voice \u00b7 Empty",
@@ -602,7 +602,7 @@
   },
   "Likeness-Loading.dc.html": {
    "x": 3040,
-   "y": 13510,
+   "y": 13985,
    "w": 1440,
    "h": 1100,
    "title": "ST-10 Likeness and voice \u00b7 Loading",
@@ -611,7 +611,7 @@
   },
   "Likeness-Verify.dc.html": {
    "x": 4560,
-   "y": 13510,
+   "y": 13985,
    "w": 1440,
    "h": 1100,
    "title": "ST-10 Likeness and voice \u00b7 Verify likeness",
@@ -620,7 +620,7 @@
   },
   "Likeness-Revoke.dc.html": {
    "x": 6080,
-   "y": 13510,
+   "y": 13985,
    "w": 1440,
    "h": 1100,
    "title": "ST-10 Likeness and voice \u00b7 Revoke access",
@@ -629,7 +629,7 @@
   },
   "Likeness-Incoming.dc.html": {
    "x": 7600,
-   "y": 13510,
+   "y": 13985,
    "w": 1440,
    "h": 1100,
    "title": "ST-10 Likeness and voice \u00b7 Incoming request",
@@ -638,7 +638,7 @@
   },
   "Likeness-Mobile.dc.html": {
    "x": 9120,
-   "y": 13510,
+   "y": 13985,
    "w": 2676,
    "h": 2230,
    "title": "ST-10 Likeness and voice \u00b7 Mobile",
@@ -1192,7 +1192,7 @@
   },
   "n_TR_02": {
    "x": 0,
-   "y": 3020,
+   "y": 3495,
    "text": "TR-02 New translation",
    "kind": "title1",
    "maxW": 5922,
@@ -1201,7 +1201,7 @@
   },
   "n_TR_03": {
    "x": 0,
-   "y": 5805,
+   "y": 6280,
    "text": "TR-03 Script review",
    "kind": "title1",
    "maxW": 5922,
@@ -1210,7 +1210,7 @@
   },
   "n_TR_04": {
    "x": 0,
-   "y": 8495,
+   "y": 8970,
    "text": "TR-04 Language versions",
    "kind": "title1",
    "maxW": 5922,
@@ -1237,7 +1237,7 @@
   },
   "n_VL_02": {
    "x": 0,
-   "y": 3020,
+   "y": 3495,
    "text": "VL-02 Clone my voice",
    "kind": "title1",
    "maxW": 11796,
@@ -1246,7 +1246,7 @@
   },
   "n_VL_03": {
    "x": 0,
-   "y": 5520,
+   "y": 5995,
    "text": "VL-03 Change a voice",
    "kind": "title1",
    "maxW": 5922,
@@ -1255,7 +1255,7 @@
   },
   "n_VL_04": {
    "x": 0,
-   "y": 8020,
+   "y": 8495,
    "text": "VL-04 Text to voice",
    "kind": "title1",
    "maxW": 3964,
@@ -1264,7 +1264,7 @@
   },
   "n_VL_05": {
    "x": 0,
-   "y": 10425,
+   "y": 10900,
    "text": "VL-05 Request a voice",
    "kind": "title1",
    "maxW": 5922,
@@ -1273,7 +1273,7 @@
   },
   "n_ST_10": {
    "x": 0,
-   "y": 13210,
+   "y": 13685,
    "text": "ST-10 Likeness and voice",
    "kind": "title1",
    "maxW": 11796,
