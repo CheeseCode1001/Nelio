@@ -2,6 +2,7 @@ import "server-only";
 import { db, isStorageConfigured, licenseForAsset, signedGetUrl, storageKeys } from "@nelio/db";
 import { DESTINATIONS, POST_KIND_LABEL, formatDuration, readContent, relativeTime, type Destination, type PostContent, type PostKind } from "@nelio/domain";
 import type { Tone } from "@nelio/ui";
+import { hasClipProject } from "@/lib/renders";
 
 export interface DraftRow {
   id: string; title: string; kind: { label: string; tone: Tone }; platforms: Destination[]; updated: string; href: string;
@@ -23,12 +24,13 @@ export async function loadDrafts(workspaceId: string, tz: string, composeBase: s
     const c = readContent(r.content);
     const text = (kind === "script" ? c.script : c.instagram.caption || c.youtube.description || r.caption).replace(/\s+/g, " ").trim();
     const s = (r.render?.settings ?? {}) as { startMs?: number; endMs?: number; format?: string };
-    const secs = r.render ? ((s.endMs ?? r.render.project.endMs) - (s.startMs ?? r.render.project.startMs)) / 1000 : 0;
+    const rp = r.render?.project ?? null;
+    const secs = rp ? ((s.endMs ?? rp.endMs) - (s.startMs ?? rp.startMs)) / 1000 : 0;
     const words = text ? text.split(" ").length : 0;
     const stats = kind === "clip_caption" && r.render
       ? [formatDuration(secs, "clock"), s.format ?? r.render.format, `${r.platforms.length || "No"} platform${r.platforms.length === 1 ? "" : "s"}`]
       : [`${words} word${words === 1 ? "" : "s"}`, `${r.hashtags.length} tag${r.hashtags.length === 1 ? "" : "s"}`, `${r.platforms.length || "No"} platform${r.platforms.length === 1 ? "" : "s"}`];
-    const picture = r.render && isStorageConfigured() ? await signedGetUrl(storageKeys.poster(workspaceId, r.render.project.assetId), { expiresIn: 900 }).catch(() => null) : null;
+    const picture = rp && isStorageConfigured() ? await signedGetUrl(storageKeys.poster(workspaceId, rp.assetId), { expiresIn: 900 }).catch(() => null) : null;
     return {
       picture, text: text || "No text yet.", stats, tags: r.hashtags.slice(0, 2).map((h) => `#${h}`), moreTags: Math.max(0, r.hashtags.length - 2),
       id: r.id, title: r.title,
@@ -80,12 +82,12 @@ export async function loadComposer(ws: { workspaceId: string; name: string; kind
     take: 12,
     select: { id: true, label: true, hook: true, format: true, settings: true, project: { select: { name: true, assetId: true, startMs: true, endMs: true, asset: { select: { rights: true, rightsRef: true } } } } },
   });
-  const choices = await Promise.all(renders.map((r) => choiceFor(ws.workspaceId, r)));
+  const choices = await Promise.all(renders.filter(hasClipProject).map((r) => choiceFor(ws.workspaceId, r)));
   const wantedRender = draft?.renderId ?? renderId;
   let media = choices.find((c) => c.renderId === wantedRender) ?? null;
   if (!media && wantedRender) {
     const r = await client.render.findFirst({ where: { id: wantedRender, workspaceId: ws.workspaceId, status: "ready" }, select: { id: true, label: true, hook: true, format: true, settings: true, project: { select: { name: true, assetId: true, startMs: true, endMs: true, asset: { select: { rights: true, rightsRef: true } } } } } });
-    media = r ? await choiceFor(ws.workspaceId, r) : null;
+    media = r && hasClipProject(r) ? await choiceFor(ws.workspaceId, r) : null;
   }
   const k = draft ? asKind(draft.kind) : kind === "script" ? "script" : media ? "clip_caption" : kind;
   return {

@@ -8,3 +8,4 @@ export * from "./media";
 export * from "./clips";
 export * from "./posts";
 export * from "./licensing";
+export * from "./editor";

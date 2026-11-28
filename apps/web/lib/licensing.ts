@@ -209,7 +209,8 @@ export async function loadMyLicenses(workspaceId: string, now = new Date()): Pro
     : [];
   const byAgreement = new Map<string, typeof posts>();
   for (const p of posts) {
-    const k = p.render!.project.asset.licenseAgreementId!;
+    const k = p.render?.project?.asset.licenseAgreementId;
+    if (!k) continue;
     byAgreement.set(k, [...(byAgreement.get(k) ?? []), p]);
   }
   const rows: LicenseRow[] = latest.map((a) => {

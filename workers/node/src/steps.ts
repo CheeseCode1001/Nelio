@@ -59,8 +59,10 @@ async function afterProcessRun(tx: Tx, s: Loaded, status: "done" | "failed" | "b
 
 async function afterRenderRun(tx: Tx, s: Loaded, status: "done" | "failed" | "blocked", reasonText: string | null) {
   if (s.run.kind !== "render" || !s.run.renderId) return;
-  const render = await tx.render.findUnique({ where: { id: s.run.renderId }, select: { id: true, status: true, label: true, createdById: true, actualCredits: true, project: { select: { name: true, assetId: true } } } });
+  const render = await tx.render.findUnique({ where: { id: s.run.renderId }, select: { id: true, status: true, label: true, createdById: true, actualCredits: true, project: { select: { name: true, assetId: true } }, editorProject: { select: { id: true, name: true } } } });
   if (!render || render.status === "canceled") return;
+  const name = render.project?.name ?? render.editorProject?.name ?? "Your video";
+  const back = render.project ? `/w/${s.run.workspace.slug}/studio/${render.project.assetId}` : `/w/${s.run.workspace.slug}/editor/${render.editorProject?.id ?? ""}`;
   const ws = s.run.workspace;
   const spent = await tx.agentSpend.findMany({ where: { runId: s.runId, kind: "settle" }, select: { credits: true } });
   await tx.render.update({
@@ -70,9 +72,9 @@ async function afterRenderRun(tx: Tx, s: Loaded, status: "done" | "failed" | "bl
   await notify(tx, {
     userId: render.createdById,
     category: "publishing",
-    title: status === "done" ? `“${render.project.name}” is rendered` : `“${render.project.name}” couldn’t be rendered`,
+    title: status === "done" ? `“${name}” is rendered` : `“${name}” couldn’t be rendered`,
     body: status === "done" ? "Download it from Exports or schedule it." : `${reasonText ?? "Something went wrong."} Credits for it were refunded.`,
-    href: status === "done" ? `/w/${ws.slug}/exports` : `/w/${ws.slug}/studio/${render.project.assetId}`,
+    href: status === "done" ? `/w/${ws.slug}/exports` : back,
     dedupeKey: `render:${render.id}:${status}`,
     orgId: ws.orgId,
     workspaceId: ws.id,

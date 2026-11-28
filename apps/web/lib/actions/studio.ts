@@ -5,6 +5,7 @@ import { CAPTION_STYLES, CLIP_FORMATS, buildVariants, can, clampCaptionSize, cla
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSession, type Session } from "../auth";
+import { hasClipProject } from "@/lib/renders";
 
 type Fail = { ok: false; error: string };
 
@@ -213,14 +214,15 @@ export async function retryRenderAction(slug: string, renderId: string): Promise
   if ("ok" in a) return a;
   const client = db();
   const r = await client.render.findFirst({ where: { id: renderId, workspaceId: a.ws.workspaceId, status: { in: ["failed", "canceled"] } }, include: { project: { select: { id: true, assetId: true, asset: { select: { status: true, deletedAt: true } } } } } });
-  if (!r) return { ok: false, error: "This export can’t be retried." };
+  if (!r || !hasClipProject(r) || !r.projectId) return { ok: false, error: "This export can’t be retried." };
+  const projectId = r.projectId;
   if (r.project.asset.deletedAt || r.project.asset.status !== "ready") return { ok: false, error: "The source video can’t be used any more." };
   const stop = await licenseBlocks(r.project.assetId);
   if (stop) return stop;
   const room = await exportRoom(a.ws.orgId, 1);
   if (room) return room;
-  const settings = (r.settings as object | null) ?? ((await client.projectRevision.findUnique({ where: { projectId_number: { projectId: r.projectId, number: r.revision } } }))?.snapshot as object | undefined) ?? null;
-  await client.$transaction((tx) => startRenderRun(tx, { projectId: r.projectId, userId: a.session.user.id, estimate: r.estimatedCredits, label: r.label, settings, key: `retry:${r.id}` }), TX);
+  const settings = (r.settings as object | null) ?? ((await client.projectRevision.findUnique({ where: { projectId_number: { projectId, number: r.revision } } }))?.snapshot as object | undefined) ?? null;
+  await client.$transaction((tx) => startRenderRun(tx, { projectId, userId: a.session.user.id, estimate: r.estimatedCredits, label: r.label, settings, key: `retry:${r.id}` }), TX);
   revalidatePath(`/w/${slug}/exports`);
   return { ok: true };
 }

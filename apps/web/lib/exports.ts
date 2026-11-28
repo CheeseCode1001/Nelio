@@ -2,6 +2,7 @@ import "server-only";
 import { db, isStorageConfigured, signedGetUrl, storageKeys } from "@nelio/db";
 import { PLANS, buildVariants, clampCaptionSize, isCaptionStyle, isClipFormat, type ClipSnapshot, type PlanId, type Variant } from "@nelio/domain";
 import type { IconName, Tone } from "@nelio/ui";
+import { hasClipProject } from "@/lib/renders";
 
 export interface ExportRow {
   id: string;
@@ -48,7 +49,7 @@ export async function loadExports(workspaceId: string, orgId: string): Promise<E
   const storage = isStorageConfigured();
 
   const rows: ExportRow[] = [];
-  for (const r of renders) {
+  for (const r of renders.filter(hasClipProject)) {
     const status = r.status as ExportRow["status"];
     const settings = r.settings as { format?: string; startMs?: number; endMs?: number } | null;
     const secs = Math.max(0, Math.round(((settings?.endMs ?? r.project.endMs) - (settings?.startMs ?? r.project.startMs)) / 1000));

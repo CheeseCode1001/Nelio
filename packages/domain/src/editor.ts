@@ -1,0 +1,408 @@
+import { z } from "zod";
+import { CLIP_FORMATS, formatStamp, type ClipFormat, type Word } from "./clips";
+
+/**
+ * Nelio Studio Editor (ED-01 to ED-04): the project timeline and the pure edit operations on it.
+ * Times are milliseconds. The video track is magnetic (clips play one after another, so cutting closes the gap);
+ * overlay, text, voice and music clips sit at an absolute time (`atMs`).
+ */
+
+export const EDITOR_FORMATS = CLIP_FORMATS;
+export type EditorFormat = ClipFormat;
+
+export const TRACK_KINDS = ["video", "overlay", "text", "voice", "music"] as const;
+export type TrackKind = (typeof TRACK_KINDS)[number];
+export const TRACK_LABEL: Record<TrackKind, string> = { video: "Video", overlay: "Overlay", text: "Text", voice: "Voice", music: "Music" };
+
+/** Caption looks drawn on the Captions panel (ED-02). */
+export const EDITOR_CAPTION_STYLES = {
+  bold_pop: { label: "Bold pop", words: 3, upper: true },
+  clean: { label: "Clean", words: 6, upper: false },
+  neon: { label: "Neon", words: 3, upper: true },
+  karaoke: { label: "Karaoke", words: 5, upper: false },
+} as const;
+export type EditorCaptionStyle = keyof typeof EDITOR_CAPTION_STYLES;
+
+export const TEXT_STYLES = ["title", "lower_third", "sticker", "body"] as const;
+export type TextStyle = (typeof TEXT_STYLES)[number];
+
+export const TRANSITIONS = ["fade", "dissolve", "slide", "wipe"] as const;
+
+export const LIMITS_EDITOR = {
+  maxDurationMs: 30 * 60_000,
+  minClipMs: 200,
+  maxClips: 300,
+  maxTextChars: 120,
+  speedMin: 0.25,
+  speedMax: 4,
+} as const;
+
+const id = z.string().min(1).max(40);
+const ms = z.number().int().min(0).max(LIMITS_EDITOR.maxDurationMs * 4);
+const box = z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1), w: z.number().min(0.05).max(1), h: z.number().min(0.05).max(1) });
+const adjust = z.object({ brightness: z.number().min(-1).max(1), contrast: z.number().min(0).max(2), saturation: z.number().min(0).max(3) });
+
+export const mediaClipSchema = z.object({
+  id,
+  kind: z.literal("media"),
+  assetId: z.string().uuid(),
+  inMs: ms,
+  outMs: ms,
+  /** Absolute start on overlay, voice and music tracks; ignored on the video track. */
+  atMs: ms.default(0),
+  speed: z.number().min(LIMITS_EDITOR.speedMin).max(LIMITS_EDITOR.speedMax).default(1),
+  /** Percent, 0–200. */
+  volume: z.number().int().min(0).max(200).default(100),
+  fadeInMs: ms.default(0),
+  fadeOutMs: ms.default(0),
+  transitionIn: z.object({ type: z.enum(TRANSITIONS), ms: z.number().int().min(100).max(2000) }).optional(),
+  adjust: adjust.optional(),
+  /** Picture in picture on the overlay track (fractions of the frame). */
+  box: box.optional(),
+}).refine((c) => c.outMs - c.inMs >= LIMITS_EDITOR.minClipMs, { error: "A clip must be at least 0.2 seconds long" });
+
+export const textClipSchema = z.object({
+  id,
+  kind: z.literal("text"),
+  text: z.string().trim().min(1).max(LIMITS_EDITOR.maxTextChars),
+  style: z.enum(TEXT_STYLES),
+  atMs: ms,
+  durMs: z.number().int().min(LIMITS_EDITOR.minClipMs).max(LIMITS_EDITOR.maxDurationMs),
+  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  box: box.optional(),
+});
+
+export const trackSchema = z.object({
+  id,
+  kind: z.enum(TRACK_KINDS),
+  muted: z.boolean().default(false),
+  clips: z.array(z.discriminatedUnion("kind", [mediaClipSchema, textClipSchema])).max(LIMITS_EDITOR.maxClips),
+});
+
+export const captionsSchema = z.object({
+  enabled: z.boolean().default(true),
+  style: z.enum(Object.keys(EDITOR_CAPTION_STYLES) as [EditorCaptionStyle, ...EditorCaptionStyle[]]).default("bold_pop"),
+  sizePct: z.number().int().min(80).max(140).default(100),
+  highlightKeywords: z.boolean().default(false),
+  language: z.string().min(2).max(10).default("en"),
+  /** Edited caption lines, keyed by the line's start on the timeline ("ms"). */
+  overrides: z.record(z.string(), z.string().max(200)).default({}),
+});
+
+export const timelineSchema = z.object({
+  v: z.literal(1),
+  format: z.enum(Object.keys(EDITOR_FORMATS) as [EditorFormat, ...EditorFormat[]]),
+  tracks: z.array(trackSchema).min(1).max(12),
+  captions: captionsSchema,
+  /** The hook line shown at the start (the canvas "Stop budgeting like this"). */
+  hook: z.string().max(120).default(""),
+});
+
+export type MediaClip = z.infer<typeof mediaClipSchema>;
+export type TextClip = z.infer<typeof textClipSchema>;
+export type EditorClip = MediaClip | TextClip;
+export type Track = z.infer<typeof trackSchema>;
+export type Captions = z.infer<typeof captionsSchema>;
+export type Timeline = z.infer<typeof timelineSchema>;
+
+/** Checks a timeline from the client. Returns a friendly message, never a schema dump. */
+export function parseTimeline(input: unknown): { ok: true; timeline: Timeline } | { ok: false; error: string } {
+  const r = timelineSchema.safeParse(input);
+  if (!r.success) return { ok: false, error: r.error.issues[0]?.message.startsWith("A clip") ? r.error.issues[0].message : "This edit couldn’t be saved. Refresh and try again." };
+  if (r.data.tracks.filter((t) => t.kind === "video").length !== 1) return { ok: false, error: "This edit couldn’t be saved. Refresh and try again." };
+  if (duration(r.data) > LIMITS_EDITOR.maxDurationMs) return { ok: false, error: "Projects can be up to 30 minutes long." };
+  return { ok: true, timeline: r.data };
+}
+
+// ------------------------------------------------------------------ building
+
+let seq = 0;
+/** Short ids for clips and tracks (unique inside a project). */
+export function newId(prefix = "c"): string {
+  seq = (seq + 1) % 1e6;
+  return `${prefix}${Date.now().toString(36)}${seq.toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+}
+
+export function emptyTimeline(format: EditorFormat = "9:16"): Timeline {
+  return {
+    v: 1,
+    format,
+    tracks: TRACK_KINDS.map((kind) => ({ id: kind, kind, muted: false, clips: [] })),
+    captions: { enabled: true, style: "bold_pop", sizePct: 100, highlightKeywords: false, language: "en", overrides: {} },
+    hook: "",
+  };
+}
+
+export function mediaClip(assetId: string, inMs: number, outMs: number, extra: Partial<MediaClip> = {}): MediaClip {
+  return { id: newId(), kind: "media", assetId, inMs, outMs, atMs: 0, speed: 1, volume: 100, fadeInMs: 0, fadeOutMs: 0, ...extra };
+}
+
+/** A new project with one source on the video track (from a video, a clip or an export). */
+export function timelineFrom(assetId: string, inMs: number, outMs: number, format: EditorFormat, hook = ""): Timeline {
+  const t = emptyTimeline(format);
+  video(t).clips.push(mediaClip(assetId, inMs, outMs));
+  t.hook = hook;
+  return t;
+}
+
+// ------------------------------------------------------------------ reading
+
+export const video = (t: Timeline): Track => t.tracks.find((x) => x.kind === "video")!;
+export const clipDuration = (c: EditorClip): number => (c.kind === "text" ? c.durMs : Math.round((c.outMs - c.inMs) / c.speed));
+
+/** Where each video clip starts on the timeline (the track is magnetic). */
+export function mainPositions(t: Timeline): { clip: MediaClip; startMs: number; endMs: number }[] {
+  let at = 0;
+  return video(t).clips.filter((c): c is MediaClip => c.kind === "media").map((clip) => {
+    const start = at;
+    at += clipDuration(clip);
+    return { clip, startMs: start, endMs: at };
+  });
+}
+
+export function duration(t: Timeline): number {
+  const main = mainPositions(t).at(-1)?.endMs ?? 0;
+  let end = main;
+  for (const tr of t.tracks) if (tr.kind !== "video") for (const c of tr.clips) end = Math.max(end, c.atMs + clipDuration(c));
+  return end;
+}
+
+export const assetIds = (t: Timeline): string[] => [...new Set(t.tracks.flatMap((tr) => tr.clips.flatMap((c) => (c.kind === "media" ? [c.assetId] : []))))];
+
+function findClip(t: Timeline, clipId: string): { track: Track; index: number; clip: EditorClip } | null {
+  for (const track of t.tracks) {
+    const index = track.clips.findIndex((c) => c.id === clipId);
+    if (index >= 0) return { track, index, clip: track.clips[index]! };
+  }
+  return null;
+}
+
+const clone = (t: Timeline): Timeline => structuredClone(t);
+
+// ------------------------------------------------------------------ manual edits (each returns a new timeline)
+
+/** Split a clip at a time on the timeline. Returns the timeline unchanged if the point isn't inside the clip. */
+export function split(t: Timeline, clipId: string, atTimelineMs: number): Timeline {
+  const next = clone(t);
+  const f = findClip(next, clipId);
+  if (!f) return t;
+  const start = f.track.kind === "video" ? mainPositions(next).find((p) => p.clip.id === clipId)!.startMs : f.clip.atMs;
+  const offset = atTimelineMs - start;
+  if (offset < LIMITS_EDITOR.minClipMs || clipDuration(f.clip) - offset < LIMITS_EDITOR.minClipMs) return t;
+  if (f.clip.kind === "text") {
+    const a = { ...f.clip, durMs: offset };
+    const b = { ...f.clip, id: newId(), atMs: f.clip.atMs + offset, durMs: f.clip.durMs - offset };
+    f.track.clips.splice(f.index, 1, a, b);
+  } else {
+    const cut = f.clip.inMs + Math.round(offset * f.clip.speed);
+    const a: MediaClip = { ...f.clip, outMs: cut, fadeOutMs: 0 };
+    const b: MediaClip = { ...f.clip, id: newId(), inMs: cut, atMs: f.clip.atMs + offset, fadeInMs: 0, transitionIn: undefined };
+    f.track.clips.splice(f.index, 1, a, b);
+  }
+  return next;
+}
+
+/** Trim a media clip's source in/out points (clamped to at least the minimum length). */
+export function trim(t: Timeline, clipId: string, inMs: number, outMs: number): Timeline {
+  const next = clone(t);
+  const f = findClip(next, clipId);
+  if (!f || f.clip.kind !== "media") return t;
+  const a = Math.max(0, Math.round(inMs));
+  const b = Math.max(a + LIMITS_EDITOR.minClipMs, Math.round(outMs));
+  f.clip.inMs = a;
+  f.clip.outMs = b;
+  return next;
+}
+
+/** Delete a clip; on the video track the clips after it move up to close the gap. */
+export function rippleDelete(t: Timeline, clipId: string): Timeline {
+  const next = clone(t);
+  const f = findClip(next, clipId);
+  if (!f) return t;
+  f.track.clips.splice(f.index, 1);
+  return next;
+}
+
+/** Move a video clip to a new position in the sequence. */
+export function reorder(t: Timeline, clipId: string, toIndex: number): Timeline {
+  const next = clone(t);
+  const f = findClip(next, clipId);
+  if (!f || f.track.kind !== "video") return t;
+  f.track.clips.splice(f.index, 1);
+  f.track.clips.splice(Math.max(0, Math.min(toIndex, f.track.clips.length)), 0, f.clip);
+  return next;
+}
+
+/** Update fields on one clip (speed, volume, fades, adjust, text, position). */
+export function updateClip(t: Timeline, clipId: string, patch: Partial<MediaClip> | Partial<TextClip>): Timeline {
+  const next = clone(t);
+  const f = findClip(next, clipId);
+  if (!f) return t;
+  const { id: _id, kind: _kind, ...rest } = patch as Record<string, unknown>;
+  Object.assign(f.clip, rest);
+  if (f.clip.kind === "media") f.clip.speed = Math.min(LIMITS_EDITOR.speedMax, Math.max(LIMITS_EDITOR.speedMin, f.clip.speed));
+  return next;
+}
+
+export function addClip(t: Timeline, kind: TrackKind, clip: EditorClip): Timeline {
+  const next = clone(t);
+  const track = next.tracks.find((x) => x.kind === kind);
+  if (!track) return t;
+  track.clips.push(clip);
+  if (kind !== "video") track.clips.sort((a, b) => a.atMs - b.atMs);
+  return next;
+}
+
+// ------------------------------------------------------------------ cutting source ranges (silences, filler words, AI edits)
+
+export interface Range { s: number; e: number }
+
+function mergeRanges(ranges: Range[]): Range[] {
+  const sorted = ranges.filter((r) => r.e > r.s).sort((a, b) => a.s - b.s);
+  const out: Range[] = [];
+  for (const r of sorted) {
+    const last = out[out.length - 1];
+    if (last && r.s <= last.e) last.e = Math.max(last.e, r.e);
+    else out.push({ ...r });
+  }
+  return out;
+}
+
+/**
+ * Removes the given source ranges from every video clip of an asset, splitting clips where a range falls
+ * inside them. Pieces shorter than the minimum clip length are dropped. Returns the new timeline and how many cuts it made.
+ */
+export function removeSourceRanges(t: Timeline, assetId: string, ranges: Range[]): { timeline: Timeline; cuts: number; savedMs: number } {
+  const next = clone(t);
+  const track = video(next);
+  const merged = mergeRanges(ranges);
+  let cuts = 0;
+  let saved = 0;
+  const out: EditorClip[] = [];
+  for (const c of track.clips) {
+    if (c.kind !== "media" || c.assetId !== assetId) { out.push(c); continue; }
+    let pieces: Range[] = [{ s: c.inMs, e: c.outMs }];
+    for (const r of merged) {
+      if (r.e <= c.inMs || r.s >= c.outMs) continue;
+      pieces = pieces.flatMap((p) => {
+        if (r.e <= p.s || r.s >= p.e) return [p];
+        cuts += 1;
+        saved += Math.min(r.e, p.e) - Math.max(r.s, p.s);
+        return [{ s: p.s, e: Math.max(p.s, r.s) }, { s: Math.min(p.e, r.e), e: p.e }].filter((x) => x.e - x.s >= LIMITS_EDITOR.minClipMs);
+      });
+    }
+    pieces.forEach((p, i) => out.push({ ...c, id: i === 0 ? c.id : newId(), inMs: p.s, outMs: p.e, ...(i > 0 ? { transitionIn: undefined, fadeInMs: 0 } : {}), ...(i < pieces.length - 1 ? { fadeOutMs: 0 } : {}) }));
+  }
+  track.clips = out;
+  return { timeline: next, cuts, savedMs: Math.round(saved) };
+}
+
+/** Pauses between words longer than `minGapMs`, keeping `padMs` of breathing room on each side. */
+export function silenceRanges(words: Word[], minGapMs = 700, padMs = 150): Range[] {
+  const out: Range[] = [];
+  for (let i = 1; i < words.length; i++) {
+    const gap = words[i]!.s - words[i - 1]!.e;
+    if (gap >= minGapMs) out.push({ s: words[i - 1]!.e + padMs, e: words[i]!.s - padMs });
+  }
+  return out;
+}
+
+const FILLERS: Record<string, string[]> = {
+  en: ["um", "umm", "uh", "uhh", "er", "erm", "ah", "hmm", "mm"],
+  fr: ["euh", "bah", "ben", "hein"],
+  es: ["eh", "este", "pues", "o sea"],
+  pt: ["é", "tipo", "né", "hã"],
+  de: ["äh", "ähm", "öh", "hm"],
+};
+const bare = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, "");
+
+/**
+ * Filler words to cut. Always-fillers ("um", "uh") count everywhere; "like" and "you know" count only when set
+ * off by commas ("so, like, …"), so a sentence like "I like it" is left alone.
+ */
+export function fillerRanges(words: Word[], language = "en"): Range[] {
+  const always = new Set(FILLERS[language.slice(0, 2)] ?? FILLERS.en!);
+  const out: Range[] = [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i]!;
+    const prev = words[i - 1];
+    const b = bare(w.w);
+    if (always.has(b)) { out.push({ s: w.s, e: w.e }); continue; }
+    if (language.startsWith("en")) {
+      const setOff = /,$/.test(w.w) || (prev ? /,$/.test(prev.w) : false);
+      if (b === "like" && setOff) out.push({ s: w.s, e: w.e });
+      const n = words[i + 1];
+      if (b === "you" && n && bare(n.w) === "know" && /,$/.test(n.w)) { out.push({ s: w.s, e: n.e }); i += 1; }
+    }
+  }
+  return out;
+}
+
+/** Counts shown on the Nelio AI tool rows ("12 pauses, saves 0:09", "“um”, “like”: 7 found"). */
+export function cleanupSummary(words: Word[], language = "en"): { pauses: number; pauseMs: number; fillers: number; fillerWords: string[] } {
+  const pauses = silenceRanges(words);
+  const fillers = fillerRanges(words, language);
+  const found = new Set<string>();
+  for (const f of fillers) for (const w of words) if (w.s >= f.s && w.e <= f.e) found.add(bare(w.w));
+  return { pauses: pauses.length, pauseMs: pauses.reduce((a, r) => a + r.e - r.s, 0), fillers: fillers.length, fillerWords: [...found].slice(0, 3) };
+}
+
+// ------------------------------------------------------------------ captions on the timeline
+
+/** Transcript words of every video clip, moved to timeline time (speed applied). */
+export function timelineWords(t: Timeline, wordsByAsset: Record<string, Word[] | undefined>): Word[] {
+  const out: Word[] = [];
+  for (const p of mainPositions(t)) {
+    const words = wordsByAsset[p.clip.assetId] ?? [];
+    for (const w of words) {
+      if (w.e <= p.clip.inMs || w.s >= p.clip.outMs) continue;
+      const s = p.startMs + Math.max(0, (w.s - p.clip.inMs) / p.clip.speed);
+      const e = p.startMs + Math.min(clipDuration(p.clip), (w.e - p.clip.inMs) / p.clip.speed);
+      out.push({ ...w, s: Math.round(s), e: Math.round(e) });
+    }
+  }
+  return out;
+}
+
+export interface CaptionLine { key: string; start: number; end: number; text: string; edited: boolean }
+
+/** Caption lines for the Captions panel and the renderer, with the user's edits applied. */
+export function captionLines(t: Timeline, words: Word[]): CaptionLine[] {
+  const style = EDITOR_CAPTION_STYLES[t.captions.style];
+  const lines: CaptionLine[] = [];
+  let cur: Word[] = [];
+  const flush = () => {
+    if (!cur.length) return;
+    const start = cur[0]!.s;
+    const key = String(start);
+    const raw = cur.map((w) => w.w).join(" ");
+    const over = t.captions.overrides[key];
+    lines.push({ key, start, end: cur[cur.length - 1]!.e, text: over ?? (style.upper ? raw.toUpperCase() : raw), edited: over !== undefined });
+    cur = [];
+  };
+  for (const w of words) {
+    const prev = cur[cur.length - 1];
+    if (cur.length >= style.words || (prev && (w.s - prev.e > 600 || /[.?!]$/.test(prev.w)))) flush();
+    cur.push(w);
+  }
+  flush();
+  return lines;
+}
+
+// ------------------------------------------------------------------ describing changes and costs
+
+/** "Preview: 0:42 → 0:30 · 9 cuts" (ED-02 AI edit preview). */
+export function describeEdit(before: Timeline, after: Timeline): { from: string; to: string; cuts: number } {
+  const a = new Set(video(before).clips.map((c) => c.id));
+  const added = video(after).clips.filter((c) => !a.has(c.id)).length;
+  const removed = video(before).clips.length - video(after).clips.filter((c) => a.has(c.id)).length;
+  return { from: formatStamp(duration(before)), to: formatStamp(duration(after)), cuts: Math.max(added, removed, 0) };
+}
+
+/** Credits for a Nelio AI edit: per started minute processed (Studio plan "Editor, AI tools"). Provisional. */
+export function aiEditEstimate(durationMs: number): number {
+  return Math.max(1, Math.ceil(durationMs / 60_000));
+}
+
+export const editorProjectStatus = (p: { exported: boolean; translatedFrom?: string | null }): "Draft" | "Exported" | "Translated" =>
+  p.translatedFrom ? "Translated" : p.exported ? "Exported" : "Draft";

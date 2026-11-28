@@ -15,10 +15,30 @@ export interface ScreenDef {
   /** Path after /w/[ws], /org/[org] or /account. Empty string is the scope's root. */
   path: string;
   scope: Scope;
+  /** Decimal for the Studio milestones that follow 5: 4S = 5.1, 5S = 5.2 (MILESTONE_4S_PLAN.md D-4S-2). */
   milestone: number;
+  /** Nelio Studio tool flag: the screen also needs its tool switched on (see `studioToolEnabled`). */
+  tool?: StudioTool;
 }
 
-const s = (id: string, title: string, scope: Scope, path: string, milestone: number): ScreenDef => ({ id, title, scope, path, milestone });
+export const STUDIO_TOOLS = ["editor", "translate", "voice", "consent", "generate", "transform"] as const;
+export type StudioTool = (typeof STUDIO_TOOLS)[number];
+
+/**
+ * Per-tool Studio flags (Master Prompt 2 module 12). `NEXT_PUBLIC_STUDIO_TOOLS` lists the tools that are on
+ * ("editor,translate", or "all"); without it every tool is on in development and off in production builds.
+ * A tool that is on still shows its honest gated state until its pipeline is verified.
+ */
+export function studioToolEnabled(tool: StudioTool): boolean {
+  const v = process.env.NEXT_PUBLIC_STUDIO_TOOLS;
+  if (v !== undefined) {
+    const list = v.split(",").map((x) => x.trim());
+    return list.includes("all") || list.includes(tool);
+  }
+  return process.env.NODE_ENV !== "production";
+}
+
+const s = (id: string, title: string, scope: Scope, path: string, milestone: number, tool?: StudioTool): ScreenDef => ({ id, title, scope, path, milestone, ...(tool ? { tool } : {}) });
 
 export const SCREENS = [
   s("APP-01", "Command Center", "workspace", "/home", 2),
@@ -45,7 +65,7 @@ export const SCREENS = [
   s("PB-04", "Approvals", "workspace", "/approvals", 7),
   s("AN-01", "Analytics", "workspace", "/analytics", 7),
   s("ST-05", "Workspace members", "workspace", "/settings/members", 7),
-  s("ST-10", "Settings", "workspace", "/settings", 9),
+  s("ST-10", "Settings", "workspace", "/settings", 11),
   s("AG-01", "Agency hub", "org", "", 7),
   s("AG-02", "Clients", "org", "/clients", 7),
   s("AG-04", "Team", "org", "/team", 7),
@@ -53,18 +73,18 @@ export const SCREENS = [
   s("BI-01", "Billing & usage", "org", "/billing", 8),
   s("BI-02", "Plans", "org", "/plans", 8),
   s("BI-05", "Spend limits", "org", "/limits", 8),
-  s("ST-01", "Profile", "account", "/profile", 9),
-  s("ST-02", "Security", "account", "/security", 9),
+  s("ST-01", "Profile", "account", "/profile", 11),
+  s("ST-02", "Security", "account", "/security", 11),
   s("ST-03", "Appearance", "account", "/appearance", 2),
-  s("ST-04", "Notification preferences", "account", "/notifications", 9),
-  s("ST-09", "Privacy & data", "account", "/privacy", 9),
-  // Nelio Studio (linked "Studio" canvas, 109 boards, added 20 Nov 2026): on the roadmap after launch, hidden until built.
-  s("ED-01", "Editor", "workspace", "/editor", 11),
-  s("GE-01", "Generate", "workspace", "/generate", 11),
-  s("TF-01", "Transform", "workspace", "/transform", 11),
-  s("VL-01", "Voice Lab", "workspace", "/voice", 11),
-  s("TR-01", "Translate", "workspace", "/translate", 11),
-  s("ST-11", "Likeness and voice", "account", "/likeness", 11),
+  s("ST-04", "Notification preferences", "account", "/notifications", 11),
+  s("ST-09", "Privacy & data", "account", "/privacy", 11),
+  // Nelio Studio (Required module 12, Studio canvas). 4S = 5.1, 5S = 5.2; Generate 9, Transform 10.
+  s("ED-01", "Editor", "workspace", "/editor", 5.1, "editor"),
+  s("TR-01", "Translate", "workspace", "/translate", 5.1, "translate"),
+  s("VL-01", "Voice Lab", "workspace", "/voice", 5.2, "voice"),
+  s("ST-11", "Likeness and voice", "account", "/likeness", 5.2, "consent"),
+  s("GE-01", "Generate", "workspace", "/generate", 9, "generate"),
+  s("TF-01", "Transform", "workspace", "/transform", 10, "transform"),
 ] as const satisfies readonly ScreenDef[];
 
 export type ScreenId = (typeof SCREENS)[number]["id"];
@@ -79,7 +99,7 @@ export const NAV_PARENT: Record<string, string> = {
   "APP-06": "APP-04", "ST-05": "ST-10", "ST-07": "ST-10", "ST-08": "ST-10",
 };
 
-export const isBuilt = (def: ScreenDef) => def.milestone <= CURRENT_MILESTONE;
+export const isBuilt = (def: ScreenDef) => def.milestone <= CURRENT_MILESTONE && (!def.tool || studioToolEnabled(def.tool));
 
 /** Absolute href for a screen. Org screens need the organization slug. */
 export function hrefFor(id: ScreenId, ctx: { ws: string; org: string }): string {

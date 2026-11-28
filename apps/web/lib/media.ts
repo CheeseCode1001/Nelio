@@ -2,6 +2,7 @@ import "server-only";
 import { db, isStorageConfigured, signedGetUrl, storageKeys } from "@nelio/db";
 import { effectiveStatus, formatBytes, formatDuration } from "@nelio/domain";
 import type { IconName, Tone } from "@nelio/ui";
+import { hasClipProject } from "@/lib/renders";
 
 export const MEDIA_FILTERS = ["all", "uploads", "licensed", "clips", "exports"] as const;
 export type MediaFilter = (typeof MEDIA_FILTERS)[number];
@@ -87,6 +88,7 @@ export async function loadMedia(workspaceId: string, filter: MediaFilter, base: 
     });
   }
   for (const r of renders) {
+    if (!hasClipProject(r)) continue;
     items.push({
       id: r.id, kind: "export", title: r.project.name, sub: `${formatDuration((r.project.endMs - r.project.startMs) / 1000, "clock")} · ${r.format}`,
       chip: { label: "exported", tone: "ok", icon: "download" }, poster: await poster(workspaceId, r.project.assetId), overlay: r.hook.toUpperCase().split(/\s+/).slice(0, 2).join(" "),

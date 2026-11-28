@@ -295,8 +295,8 @@ J-01, J-04, J-10 and J-11 need a publishing adapter. Until a platform is approve
 | 3 | Jobs, agents, activity, notifications | 7: APP-02, APP-03, APP-04, APP-05, APP-06, NT-01, SY-09 |
 | 4 | Media pipeline | 10: CL-01, CL-02, CL-03, CL-04, CL-05, CS-01, CS-02, CS-03, ST-06, ST-07 |
 | 5 | Licensing + creator portal | 10: LI-01, LI-02, LI-03, LI-04, LI-05, LI-06, LI-07, LI-08, LI-09, LI-10 |
-| 4S | Studio: Editor + Translate subtitles | 8: ED-01, ED-02, ED-03, ED-04, TR-01, TR-02 (subtitles), TR-03, TR-04 (subtitle versions); "Open in Editor" and "Translate" entry points |
-| 5S | Studio: consent registry, Voice Lab, dubbing | 7: ST-11 Likeness and voice, VL-01, VL-02, VL-03, VL-04, VL-05; TR-02 and TR-04 dub levels; AI-changed chip, content credentials and watermark on outputs; "Translations" licence use |
+| 4S (code 5.1) | Studio: Editor + Translate subtitles | 8: ED-01, ED-02, ED-03, ED-04, TR-01, TR-02 (subtitles), TR-03, TR-04 (subtitle versions); "Open in Editor" and "Translate" entry points |
+| 5S (code 5.2) | Studio: consent registry, Voice Lab, dubbing | 7: ST-11 Likeness and voice, VL-01, VL-02, VL-03, VL-04, VL-05; TR-02 and TR-04 dub levels; AI-changed chip, content credentials and watermark on outputs; "Translations" licence use |
 | 6 | OAuth + publishing | 6: PB-01, PB-02, PB-03, IN-01, IN-02, ST-08; AI-content disclosure at publish (platform flag locked on); publishing language versions (TR-04) |
 | 7 | Agency, client approvals, analytics | 15: PB-04, PB-05, AN-01, AN-02, AN-03, AN-04, AG-01, AG-02, AG-03, AG-04, AG-05, AG-06, CP-01, CP-02, ST-05; agent use of Studio tools; per-language analytics |
 | 8 | Billing | 8: BI-01, BI-02, BI-03, BI-04, BI-05, BI-06, BI-07, BI-08; Studio credit units and plan gates |

@@ -22,15 +22,17 @@ const renderClip: StepHandler = async (ctx) => {
   const client = db();
   const render = await client.render.findUnique({ where: { id: ctx.run.renderId }, include: { project: { include: { asset: { include: { transcript: { select: { words: true } } } } } } } });
   if (!render) return { status: "blocked", reason: "missing", text: "This render was deleted." };
-  const asset = render.project.asset;
+  const project = render.project;
+  if (!project) return { status: "blocked", reason: "not_available", text: "This export isn’t a Clipping Studio clip." };
+  const asset = project.asset;
   if (asset.deletedAt || asset.status !== "ready") return { status: "blocked", reason: "source", text: `${asset.filename} can’t be used any more. Pick another source.` };
   if (render.status === "canceled") return { status: "blocked", reason: "canceled", text: "This render was canceled." };
-  const lic = await licenseForAsset(client, render.project.assetId, { action: "render" });
+  const lic = await licenseForAsset(client, project.assetId, { action: "render" });
   if (lic && !lic.check.ok) return { status: "blocked", reason: "license", text: lic.check.message };
   // A variant carries its own settings; otherwise the saved version that was rendered.
-  const revision = render.settings ? null : await client.projectRevision.findUnique({ where: { projectId_number: { projectId: render.projectId, number: render.revision } } });
+  const revision = render.settings ? null : await client.projectRevision.findUnique({ where: { projectId_number: { projectId: project.id, number: render.revision } } });
   const snap = (render.settings as unknown as ClipSnapshot | null) ?? (revision?.snapshot as unknown as ClipSnapshot | undefined) ?? {
-    startMs: render.project.startMs, endMs: render.project.endMs, hook: render.hook, captionStyle: render.captionStyle, captionSize: render.project.captionSize, format: render.format, brandKitId: render.project.brandKitId,
+    startMs: project.startMs, endMs: project.endMs, hook: render.hook, captionStyle: render.captionStyle, captionSize: project.captionSize, format: render.format, brandKitId: project.brandKitId,
   } as ClipSnapshot;
   const format = isClipFormat(snap.format) ? snap.format : "9:16";
   const style = isCaptionStyle(snap.captionStyle) ? snap.captionStyle : "bold_pop";

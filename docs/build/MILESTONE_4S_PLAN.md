@@ -1,0 +1,38 @@
+# Milestone 4S plan: Studio Editor and Translate subtitles
+
+Branch `feat/milestone-4s-studio-editor` (from `main` after Milestones 4 and 5 merged) · started 28 Nov 2026
+
+Scope from Master Prompt 2 §"Implementation sequence" 4S and `DESIGN_TRACEABILITY.md` §2 section 14: ED-01 to ED-04, TR-01 to TR-04 (subtitles), the "Open in Editor" and "Translate" entry points, and the translation benchmark (B-17).
+
+## Slices
+
+| # | Slice | Done when |
+|---|---|---|
+| 1 | Foundations: per-tool flags (`studio.editor`, `studio.translate`), screen milestones (4S, 5S; hardening 11, release 12), the timeline model in `@nelio/domain` with unit tests, database tables and migration | Types, tests and migration pass; nothing visible changes |
+| 2 | ED-01 Editor projects: Filled, Empty, Loading, Storage full, Mobile; new project from a video, a clip, an export or blank; "Open in Editor" on CL-03, CS-01 and CL-05 | Real pages and previews match the boards at 375–1440 |
+| 3 | ED-02 Editor workspace: timeline (video, overlay, text, voice, music), manual tools, captions panel, versions, Nelio AI edits as previews you accept or undo, unsaved and offline states, mobile editor | Edits save as numbered versions; AI edits verified end to end on a fixture |
+| 4 | ED-03 Export through the existing render queue (estimate, rendering, done, failed and refunded); ED-04 Templates | An exported file plays with the edits, captions and text burned in |
+| 5 | Translate subtitles: TR-01 to TR-04, glossary, the per-language benchmark, subtitle versions (burned in or a separate file) | One language pair passes the benchmark end to end |
+| 6 | End-of-milestone check over both canvases and every screen built so far | As every milestone |
+
+## Decisions for this milestone (D-4S)
+
+**D-4S-1: what is real in 4S and what shows its gated state.** The Editor ships the tools that the existing pipeline can run and verify: FFmpeg in the Node worker, the Milestone 4 transcript, and Nelio AI. Everything else on the boards is drawn but shows an honest "Coming soon" chip until its pipeline is verified.
+
+| Real in 4S | Gated (reason) |
+|---|---|
+| Split, trim, ripple delete, reorder, constant speed, volume and fades | Speed ramps, freeze frame, reverse (a later slice) |
+| Text and titles in brand kit fonts and colours; picture in picture on the overlay track | Masks, keyframed zoom and pan (a later slice) |
+| Captions from the transcript: the four drawn styles, highlight keywords, edit a line | Emoji suggestions (a later slice) |
+| Brightness, contrast and saturation; crossfade transitions | LUTs, chroma key, remove background, enhance video, upscale, colour match (provider, B-24) |
+| Remove silences, remove filler words, find the strongest moments, tighten captions, "Ask Nelio AI" plain-language edits | Auto reframe tracking the speaker, stabilise, beat sync (tracking and beat detection, B-21 and B-24) |
+| Enhance voice as noise reduction and loudness levelling | Voiceover recording, the music and sound-effect library (rights for a library; uploads of your own audio are real) |
+| Templates as saved layouts (format, caption style, title and lower third) | |
+| Versions | Comments (needs the approvals threads of Milestone 7) |
+| Export 720p and 1080p in 9:16, 1:1 and 16:9 | 4K (plan gate and B-24) |
+
+"Enhance voice" says what it does ("Reduces background noise and evens out loudness") rather than the board's "Removes room echo and hiss", which the current processing can't promise.
+
+**D-4S-2: milestone numbering in code.** The screen registry stores milestones as numbers and treats a screen as built when its number is at or below the current milestone. 4S and 5S run after Milestone 5, so they are `5.1` and `5.2` in `packages/config/src/screens.ts`. Hardening and release move from 9 and 10 to 11 and 12. Studio screens also carry a tool flag (`studioToolEnabled`).
+
+**D-4S-3: one render queue.** Editor exports are rows in `renders` with an `editor_project_id` (a render belongs to a clip project or an editor project, never both), so CL-05 Exports, credits, refunds, cancel and the licence gate work the same for both.

@@ -194,6 +194,7 @@ model Workspace {
   activity    ActivityEvent[]
   media       MediaAsset[]
   licenses    LicenseAgreement[]
+  editorProjects EditorProject[]
 
   // Lets child tables carry (workspace_id, org_id) with a foreign key that proves they match.
   @@unique([id, orgId])
@@ -670,6 +671,8 @@ enum RunKind {
   agent
   process
   render
+  /// Nelio Studio Editor: a Nelio AI edit (ED-02), shown as a preview to accept or undo.
+  edit
 
   @@map("run_kind")
 }
@@ -830,7 +833,9 @@ model Render {
   id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   orgId            String       @map("org_id") @db.Uuid
   workspaceId      String       @map("workspace_id") @db.Uuid
-  projectId        String       @map("project_id") @db.Uuid
+  /// A render belongs to a Clipping Studio project or an Editor project, never both (check constraint).
+  projectId        String?      @map("project_id") @db.Uuid
+  editorProjectId  String?      @map("editor_project_id") @db.Uuid
   revision         Int
   label            String?
   /// The exact clip settings rendered (a variant, or the saved version).
@@ -850,10 +855,12 @@ model Render {
   createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  project ClipProject @relation(fields: [projectId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
-  posts   Post[]
+  project       ClipProject?   @relation(fields: [projectId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+  editorProject EditorProject? @relation(fields: [editorProjectId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+  posts         Post[]
 
   @@index([workspaceId, createdAt])
+  @@index([editorProjectId])
   @@map("renders")
 }
 
@@ -1061,4 +1068,98 @@ model LicenseAgreement {
   @@index([creatorId, status])
   @@index([status, expiresAt])
   @@map("license_agreements")
+}
+
+// ------------------------------------------------------------------ Nelio Studio: Editor (Milestone 4S)
+
+/**
+ * An Editor project (ED-01, ED-02). `timeline` is the multi-track edit validated by `timelineSchema` in
+ * @nelio/domain; every save is a numbered version. Sources are workspace media (each use re-checks its licence).
+ */
+model EditorProject {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orgId       String    @map("org_id") @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  name        String
+  format      String    @default("9:16")
+  timeline    Json
+  durationMs  Int       @default(0) @map("duration_ms")
+  version     Int       @default(1)
+  /// The asset whose poster frame the projects list shows.
+  coverAssetId String?  @map("cover_asset_id") @db.Uuid
+  /// Where it came from: blank | asset | clip | export | template | translation.
+  origin      String    @default("blank")
+  templateKey String?   @map("template_key")
+  createdById String    @map("created_by_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  workspace Workspace        @relation(fields: [workspaceId, orgId], references: [id, orgId], onDelete: Cascade)
+  revisions EditorRevision[]
+  aiEdits   EditorAiEdit[]
+  renders   Render[]
+
+  @@unique([id, workspaceId])
+  @@index([workspaceId, updatedAt])
+  @@map("editor_projects")
+}
+
+model EditorRevision {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId   String   @map("project_id") @db.Uuid
+  number      Int
+  timeline    Json
+  note        String?
+  createdById String   @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  project EditorProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, number])
+  @@map("editor_revisions")
+}
+
+enum AiEditStatus {
+  queued
+  running
+  /// Finished: `proposed` holds the edited timeline, waiting for Accept edit or Undo.
+  preview
+  applied
+  undone
+  failed
+  /// Nelio AI couldn't do it (the "can't do that" state); nothing charged.
+  declined
+
+  @@map("ai_edit_status")
+}
+
+/**
+ * A Nelio AI edit on an Editor project (remove silences, filler words, strongest moments, tighten captions,
+ * or an "Ask Nelio AI" request). It never changes the project by itself: the result is a preview.
+ */
+model EditorAiEdit {
+  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId      String       @map("workspace_id") @db.Uuid
+  projectId        String       @map("project_id") @db.Uuid
+  /// silences | fillers | best_moments | tighten_captions | enhance_voice | ask
+  action           String
+  prompt           String?
+  status           AiEditStatus @default(queued)
+  /// The version the edit started from; an edit is refused if the project moved on.
+  baseVersion      Int          @map("base_version")
+  proposed         Json?
+  summary          String?
+  statusText       String?      @map("status_text")
+  estimatedCredits Int          @default(0) @map("estimated_credits")
+  actualCredits    Int          @default(0) @map("actual_credits")
+  runId            String?      @map("run_id") @db.Uuid
+  createdById      String       @map("created_by_id") @db.Uuid
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project EditorProject @relation(fields: [projectId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+  @@map("editor_ai_edits")
 }
