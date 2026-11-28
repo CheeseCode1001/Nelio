@@ -79,21 +79,52 @@ const AVATARS: { photo: PhotoKey; ring: string; platform: Platform }[] = [
   { photo: "p6", ring: "#B6F24A", platform: "ig" }, { photo: "p8", ring: "#FF7A2F", platform: "yt" }, { photo: "p2", ring: "#9B7BFF", platform: "ig" }, { photo: "p4", ring: "#FFD43B", platform: "yt" },
 ];
 
+const HOME_TOOLS: { name: string; sub: string; icon: "scissors" | "spark" | "eye" | "zap" | "globe" | "bot"; fill: string; badge?: { label: string; fill: "lime" | "pink" } }[] = [
+  { name: "Clipping Studio", sub: "Long video in, shorts out.", icon: "scissors", fill: "#B6F24A" },
+  { name: "Generate", sub: "New video from a prompt.", icon: "spark", fill: "#FF4FB8", badge: { label: "New", fill: "lime" } },
+  { name: "Transform", sub: "Swap a face, object or scene.", icon: "eye", fill: "#59D8FF", badge: { label: "New", fill: "lime" } },
+  { name: "Voice Lab", sub: "Clone or change a voice.", icon: "zap", fill: "#FFD43B", badge: { label: "Beta", fill: "pink" } },
+  { name: "Translate", sub: "Dub into 30+ languages.", icon: "globe", fill: "#FF7A2F" },
+  { name: "Autopilot", sub: "Agents post on your schedule.", icon: "bot", fill: "#FFFFFF" },
+];
+
 /** M-01 Home. */
 export default function HomePage() {
   return (
     <>
-      {/* Hero */}
-      <Section>
-        <div data-enter="" className="flex flex-col items-center gap-[22px] text-center">
+      {/* Hero (dark-default refresh, 28 Nov 2026): a studio photo under a 58% overlay, white type, in both themes. */}
+      <div className="relative flex min-h-[468px] flex-col justify-center overflow-hidden bg-[#0D0E10] md:min-h-[660px]">
+        <div role="img" aria-label="A creator filming in a blue-lit studio" className="absolute inset-0">
+          {/* eslint-disable-next-line @next/next/no-img-element -- design photo, full-bleed crop */}
+          <img src={photoSrc("s5")} alt="" className="absolute inset-0 size-full object-cover object-center" />
+        </div>
+        <div aria-hidden="true" className="absolute inset-0 bg-[rgba(13,14,16,0.58)]" />
+        <div data-enter="" className="relative flex flex-col items-center gap-5 px-4 py-10 text-center text-white md:px-12 md:py-14">
           <Sticker fill="yellow" rotate={-3} icon="spark">Your AI content team</Sticker>
-          <Big size={76} mobile={26}>Turn one long video into <Highlight>a week of shorts.</Highlight></Big>
-          <p className="m-0 text-[19px] leading-[1.55] text-muted">
+          <Big size={76} mobile={26} className="text-white">Turn one long video into <Highlight>a week of shorts.</Highlight></Big>
+          <p className="m-0 max-w-[760px] text-[19px] leading-[1.55] text-white/85">
             Nelio’s agents find the best moments, cut, caption and schedule them, only from content you own or have licensed, and only with the approvals and budgets you set.
           </p>
           <UploadPill />
-          <Small>Free plan forever · 3-day trial, no card needed</Small>
+          <span className="text-[12.5px] font-medium text-white/80">Free plan forever · 3-day trial, no card needed</span>
         </div>
+      </div>
+
+      {/* The Studio tools */}
+      <Section pad="pt-7 pb-0 md:pt-7 md:pb-0">
+        <div className="grid grid-cols-2 gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))] md:[grid-template-columns:repeat(auto-fill,minmax(170px,1fr))]">
+          {HOME_TOOLS.map((t) => (
+            <Link key={t.name} href="/signup" data-reveal="" className="relative box-border flex min-h-[136px] flex-col gap-2 rounded-[20px] border border-border bg-surface-1 p-4 no-underline">
+              {t.badge ? <span className="absolute right-3 top-3"><Sticker fill={t.badge.fill} rotate={3} size={12}>{t.badge.label}</Sticker></span> : null}
+              <span aria-hidden="true" className="inline-flex size-10 items-center justify-center rounded-xl border-2 border-outline text-outline" style={{ background: t.fill }}><Icon name={t.icon} size={18} strokeWidth={2.2} /></span>
+              <span className="mt-2 font-display text-base font-extrabold text-text">{t.name}</span>
+              <span className="text-[13px] leading-[1.4] text-muted">{t.sub}</span>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
+      <Section pad="py-0 md:py-0">
         <PhoneFan />
       </Section>
 

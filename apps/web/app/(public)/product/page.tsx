@@ -11,12 +11,19 @@ export const metadata: Metadata = { title: "How Nelio works" };
 export default function ProductPage() {
   return (
     <>
-      <Section center>
-        <div data-enter="" className="flex flex-col items-center gap-[18px]">
-          <Sticker fill="lime" rotate={-3}>Product tour</Sticker>
-          <Big size={72}>How Nelio works</Big>
+      {/* Hero (dark-default refresh, 28 Nov 2026): a film-set photo under a 58% overlay, white type, in both themes. */}
+      <div className="relative flex min-h-[328px] flex-col justify-center overflow-hidden bg-[#0D0E10] md:min-h-[460px]">
+        <div role="img" aria-label="A film crew on set" className="absolute inset-0">
+          {/* eslint-disable-next-line @next/next/no-img-element -- design photo, full-bleed crop */}
+          <img src={photoSrc("s11")} alt="" className="absolute inset-0 size-full object-cover object-center" />
         </div>
-      </Section>
+        <div aria-hidden="true" className="absolute inset-0 bg-[rgba(13,14,16,0.58)]" />
+        <div data-enter="" className="relative flex flex-col items-center gap-5 px-[18px] py-7 text-center text-white md:px-12 md:py-14">
+          <Sticker fill="lime" rotate={-3}>Product tour</Sticker>
+          <Big size={72} className="text-white">How Nelio works</Big>
+          <p className="m-0 max-w-[640px] text-lg leading-[1.55] text-white/85">One studio for clipping, generating, captions, approvals and publishing.</p>
+        </div>
+      </div>
       <Section>
         <div className="flex flex-wrap items-center gap-10">
           <div data-reveal="" className="flex-[1_1_520px] rounded-feature bg-accent p-4 md:p-7">

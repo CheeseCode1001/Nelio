@@ -353,12 +353,11 @@ Built so far:
 - **Command Center:** a "Create something" / "Or start with a tool" strip of picture cards. Tools whose screens aren't built show "Coming later" with no link instead of the board's New / Beta sticker.
 - **Content Studio:** tool tiles have a picture header and keep fixed pastel icon squares in both themes; "Remix licensed content" is violet. "Original AI video" keeps its gated "Coming later" and Notify me instead of the board's "New · Open Generate", because Generate isn't built (milestone 9).
 - **Public footer:** a "Studio" column.
+- **Photo heroes:** Home (s5, 660 / 468 px), Product (s11, 460 / 328 px, with "One studio for clipping, generating, captions, approvals and publishing.") and Pricing (s6, 420 / 300 px) are full-bleed photos under a 58% overlay with white type, in both themes.
+- **Home tool row:** six tool cards under the hero, each linking to sign-up (the public site promises no tool page that isn't built).
+- **Use cases:** a 2×2 photo collage in the hero, the "Who it's for / One studio, three ways to work." cards, and photo headers on the feature cards.
 
-Still to build (next slice):
-- the Home hero (background photo, "Turn one long video into a week of shorts.", "Get clips") and its row of tool cards;
-- Product's "One studio for clipping, generating, captions, approvals and publishing.";
-- the Use cases overview ("One studio, three ways to work.");
-- a check of all 133 pages in Dark at the four widths.
+Checked: the public pages (Home, Product, Pricing, Use cases, Licensing, FAQ, Status, Legal, Log in, Sign up) render Dark with no horizontal overflow at 375, 768, 1024 and 1440. The app pages get the same check in the end-of-milestone check (slice 6).
 
 The Translate and Voice Lab home heroes on the Studio canvas are built with those screens.
 
