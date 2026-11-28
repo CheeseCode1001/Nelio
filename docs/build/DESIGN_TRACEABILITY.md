@@ -344,6 +344,24 @@ The product owner made Nelio Studio part of the approved scope on 20 Nov 2026, r
 
 The offline copy is synced. Built in `packages/ui` (`INPUT_CLASS`, `TEXTAREA_CLASS`, `LABEL_CLASS`, `Field`, `TextareaField`, `SelectControl`, `SelectField`) and used by every form on screens built so far. The operator and Creator Portal top bars are sticky at all widths, 69 px tall, and the sidebars stick below them with their own scroll. Kept as drawn: the workspace search, the Clipping Studio "Edit with words" prompt and the code digits keep their own designs. The multi-select (Popover + Command) arrives with its first screen (Translate languages, 4S).
 
+**D-4S-4 (28 Nov 2026): fourth canvas refresh, Dark by default.** Both live canvases moved on (main 1795869265, Studio 1795862350). The product owner confirmed Dark as the default theme (D-21 reversed; CLAUDE.md updated).
+
+Built so far:
+- **Dark default and tokens:** Dark tokens from the Foundations board; Dark is the default for new visitors, the System fallback, the browser theme colour and `users.theme`. Appearance lists "Dark (default)" first.
+- **Loading states:** skeleton blocks `#DFE3EC` in Light and `#2A2F3D` in Dark.
+- **Sign-in and onboarding:** the side panel is a studio photo under a 62% overlay, with white title and dots, in both themes.
+- **Command Center:** a "Create something" / "Or start with a tool" strip of picture cards. Tools whose screens aren't built show "Coming later" with no link instead of the board's New / Beta sticker.
+- **Content Studio:** tool tiles have a picture header and keep fixed pastel icon squares in both themes; "Remix licensed content" is violet. "Original AI video" keeps its gated "Coming later" and Notify me instead of the board's "New · Open Generate", because Generate isn't built (milestone 9).
+- **Public footer:** a "Studio" column.
+
+Still to build (next slice):
+- the Home hero (background photo, "Turn one long video into a week of shorts.", "Get clips") and its row of tool cards;
+- Product's "One studio for clipping, generating, captions, approvals and publishing.";
+- the Use cases overview ("One studio, three ways to work.");
+- a check of all 133 pages in Dark at the four widths.
+
+The Translate and Voice Lab home heroes on the Studio canvas are built with those screens.
+
 **D-M5-8 (20 Nov 2026): Studio scope notes.**
 - Studio's ST-10 clashed with Workspace settings ST-10. The owner chose ST-11 for Likeness and voice (§2 section 14).
 - The Studio canvas boards already use the refreshed sidebar, the Ghost loading style and the shadcn form controls.

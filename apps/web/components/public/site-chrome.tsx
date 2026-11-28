@@ -63,6 +63,8 @@ export function SiteHeader() {
 
 /** Footer links. `desktop` items appear only from 768 px: the mobile board lists fewer. */
 const FOOTER: { title: string; links: { label: string; mobileLabel?: string; href: string; desktop?: boolean }[] }[] = [
+  // Dark-default refresh (28 Nov 2026): the Studio tools, each described on the product tour.
+  { title: "Studio", links: [{ label: "Clipping Studio", href: "/product#clipping" }, { label: "Editor", href: "/product#editor" }, { label: "Generate", href: "/product#generate" }, { label: "Transform", href: "/product#transform" }, { label: "Voice Lab", href: "/product#voice-lab" }, { label: "Translate", href: "/product#translate" }] },
   { title: "Product", links: [{ label: "Features", href: "/product" }, { label: "Pricing", href: "/pricing" }, { label: "Status", href: "/status" }] },
   // Creators and Businesses have no approved copy yet (B-16); only Agencies is live.
   { title: "Use cases", links: [{ label: "Agencies", href: "/use-cases/agencies" }] },
