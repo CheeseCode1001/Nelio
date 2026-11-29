@@ -21,12 +21,15 @@ export default async function EditorProjectRoute({ params }: { params: Promise<{
   if (!d) notFound();
   const href = hrefForWorkspace(workspace);
   const list = href("ED-01");
+  // Captions › Translate opens TR-02 with the project's first video (D-4S-9).
+  const firstVideo = d.project.timeline.tracks.find((x) => x.kind === "video")?.clips.find((c) => c.kind === "media");
+  const translateHref = studioToolEnabled("translate") && firstVideo?.kind === "media" ? `${href("TR-01")}/new?asset=${firstVideo.assetId}` : undefined;
   return (
     <EditorWorkspace
       key={`${d.project.id}:${d.project.version}`}
       slug={workspace.slug}
       d={d}
-      hrefs={{ list, upload: isBuilt(screen("CL-01")) ? href("CL-01") : undefined }}
+      hrefs={{ list, upload: isBuilt(screen("CL-01")) ? href("CL-01") : undefined, translate: translateHref }}
     />
   );
 }

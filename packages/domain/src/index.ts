@@ -10,3 +10,4 @@ export * from "./posts";
 export * from "./licensing";
 export * from "./editor";
 export * from "./editor-export";
+export * from "./translate";

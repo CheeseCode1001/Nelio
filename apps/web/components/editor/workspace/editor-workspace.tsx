@@ -5,7 +5,7 @@ import {
   CLIP_FORMATS, EDITOR_CAPTION_STYLES, LIMITS_EDITOR, addClip, captionLines, cleanupSummary, clipDuration, describeTimelineChanges, duration, editorClock,
   editorExportEstimate, mediaClip, rippleDelete, split, timelineWords, trim, updateClip, video, type ExportSettings, type MediaClip, type Timeline, type Word,
 } from "@nelio/domain";
-import { Banner, Button, Chip, GlassChip, Icon, PlayDisc, ResponsiveDialog, ShortFrame, cn } from "@nelio/ui";
+import { Banner, Button, ButtonLink, Chip, GlassChip, Icon, PlayDisc, ResponsiveDialog, ShortFrame, cn } from "@nelio/ui";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -414,7 +414,7 @@ export function EditorWorkspace({ slug, d, hrefs, preview }: { slug?: string; d:
     switch (tool) {
       case "media": return <MediaPanel library={d.library} adding={adding} readOnly={locked} onAdd={(id, to) => void addAsset(id, to)} uploadHref={hrefs.upload} />;
       case "text": return <TextPanel {...common} playhead={playMs} colours={d.colours} select={setSelected} />;
-      case "captions": return <CaptionsPanel t={t} lines={lines} language={language} readOnly={locked} change={change} translate={<Chip icon="globe">Translate · soon</Chip>} />;
+      case "captions": return <CaptionsPanel t={t} lines={lines} language={language} readOnly={locked} change={change} translate={hrefs.translate ? <ButtonLink href={hrefs.translate} variant="secondary" size="sm" icon="globe">Translate</ButtonLink> : <Chip icon="globe">Translate · soon</Chip>} />;
       case "audio": return <AudioPanel {...common} />;
       case "effects": return <EffectsPanel {...common} />;
       case "transitions": return <TransitionsPanel {...common} />;

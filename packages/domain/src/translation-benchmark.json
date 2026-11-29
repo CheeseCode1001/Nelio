@@ -1,0 +1,566 @@
+{
+  "fixture": "workers/node/fixtures/script.txt (190 words, 26 lines, 76 s); glossary: naira (keep); model claude-opus-5-5",
+  "results": {
+    "en-es": {
+      "pair": "en-es",
+      "backTranslation": 89,
+      "glossary": 1,
+      "fit": 0.96,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1537,
+      "passed": true,
+      "measuredAt": "2026-11-29T11:45:42.139Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "Vale, deja de hacer tu presupuesto así.",
+          "back": "Stop budgeting like this."
+        },
+        {
+          "source": "Seriously.",
+          "target": "En serio.",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "Todos te dicen que anotes cada naira que gastas, y nadie lo hace",
+          "back": "Everyone says to track every naira you spend, and nobody does it"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false
+    },
+    "en-fr": {
+      "pair": "en-fr",
+      "backTranslation": 83,
+      "glossary": 1,
+      "fit": 1,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1520,
+      "passed": true,
+      "measuredAt": "2026-11-29T11:46:02.692Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "Arrêtez ce budget.",
+          "back": "Stop budgeting."
+        },
+        {
+          "source": "Seriously.",
+          "target": "Vrai.",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "On vous dit de noter chaque naira dépensé, et personne ne le fait",
+          "back": "You're told to track every naira you spend, and nobody does it"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false
+    },
+    "en-pt": {
+      "pair": "en-pt",
+      "backTranslation": 93,
+      "glossary": 1,
+      "fit": 1,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1480,
+      "passed": true,
+      "measuredAt": "2026-11-29T11:46:20.722Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "Pare de orçar assim.",
+          "back": "Stop budgeting like this."
+        },
+        {
+          "source": "Seriously.",
+          "target": "Sério.",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "Todos mandam anotar cada naira gasto, e ninguém faz",
+          "back": "Everyone says track every naira you spend, and nobody does"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false
+    },
+    "en-ar": {
+      "pair": "en-ar",
+      "backTranslation": 94,
+      "glossary": 1,
+      "fit": 1,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1583,
+      "passed": true,
+      "measuredAt": "2026-11-29T11:46:37.968Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "توقف عن ميزانيتك هكذا.",
+          "back": "Stop budgeting like this."
+        },
+        {
+          "source": "Seriously.",
+          "target": "جدياً.",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "الكل يقول اكتب كل naira تصرفه، ولا أحد يفعل",
+          "back": "Everyone says track every naira you spend, but nobody"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false
+    },
+    "en-zh": {
+      "pair": "en-zh",
+      "backTranslation": 86,
+      "glossary": 1,
+      "fit": 1,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1447,
+      "passed": true,
+      "measuredAt": "2026-11-29T11:46:53.345Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "别再这样做预算了。",
+          "back": "Stop budgeting like this."
+        },
+        {
+          "source": "Seriously.",
+          "target": "真的。",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "人人都叫你记下花的每一笔naira，但没人真",
+          "back": "Everyone says track every naira you spend, but nobody"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false
+    },
+    "en-hi": {
+      "pair": "en-hi",
+      "backTranslation": 93,
+      "glossary": 1,
+      "fit": 1,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1654,
+      "passed": true,
+      "measuredAt": "2026-11-29T11:47:13.422Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "ऐसे बजट बनाना बंद करो।",
+          "back": "Stop budgeting like this."
+        },
+        {
+          "source": "Seriously.",
+          "target": "सच में।",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "सब कहते हैं हर naira का हिसाब लिखो, पर कोई करता नहीं",
+          "back": "Everyone says track every naira, but nobody actually"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false
+    },
+    "en-de": {
+      "pair": "en-de",
+      "backTranslation": 96,
+      "glossary": 1,
+      "fit": 1,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1580,
+      "passed": true,
+      "measuredAt": "2026-11-29T11:47:30.211Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "Okay, budgetiert nicht mehr so.",
+          "back": "Okay, stop budgeting like that."
+        },
+        {
+          "source": "Seriously.",
+          "target": "Echt.",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "Alle sagen, schreib jeden naira auf, den du ausgibst – und keiner macht",
+          "back": "Everyone says write down every naira you spend – and nobody does"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false
+    },
+    "en-ja": {
+      "pair": "en-ja",
+      "backTranslation": 90,
+      "glossary": 1,
+      "fit": 1,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1474,
+      "passed": true,
+      "measuredAt": "2026-11-29T11:47:51.679Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "その家計管理、やめよう。",
+          "back": "Quit that budgeting."
+        },
+        {
+          "source": "Seriously.",
+          "target": "本気で。",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "使ったnairaを全部記録しろと言われるけど、誰も",
+          "back": "They say log every naira you spend, but nobody"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false
+    },
+    "en-ru": {
+      "pair": "en-ru",
+      "backTranslation": 87,
+      "glossary": 1,
+      "fit": 1,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1504,
+      "passed": true,
+      "measuredAt": "2026-11-29T11:48:06.955Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "Хватит так вести бюджет.",
+          "back": "Stop budgeting like this."
+        },
+        {
+          "source": "Seriously.",
+          "target": "Серьёзно.",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "Все советуют записывать каждую потраченную naira, но никто так",
+          "back": "Everyone says to track every naira you spend, but nobody"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false
+    },
+    "en-id": {
+      "pair": "en-id",
+      "backTranslation": 92,
+      "glossary": 1,
+      "fit": 1,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1577,
+      "passed": false,
+      "measuredAt": "2026-11-29T11:50:22.278Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "Oke, stop atur uang begini.",
+          "back": "Stop budgeting like this."
+        },
+        {
+          "source": "Seriously.",
+          "target": "Serius.",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "Semua bilang catat tiap naira yang kamu pakai, tapi nggak ada yang",
+          "back": "Everyone says track every naira you spend, but nobody"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false,
+      "note": "Passed the automated check; opens after a native speaker reviews the samples (the self-graded back-translation can miss errors in these languages)."
+    },
+    "en-bn": {
+      "pair": "en-bn",
+      "backTranslation": 91,
+      "glossary": 1,
+      "fit": 1,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1729,
+      "passed": false,
+      "measuredAt": "2026-11-29T11:50:41.662Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "এভাবে বাজেট করা থামাও।",
+          "back": "Stop budgeting like this."
+        },
+        {
+          "source": "Seriously.",
+          "target": "সত্যি।",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "সবাই বলে প্রতিটা naira খরচ লিখে রাখো, কিন্তু কেউই আসলে",
+          "back": "Everyone says track every naira, but nobody actually"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false,
+      "note": "Passed the automated check; opens after a native speaker reviews the samples (the self-graded back-translation can miss errors in these languages)."
+    },
+    "en-tr": {
+      "pair": "en-tr",
+      "backTranslation": 90,
+      "glossary": 1,
+      "fit": 1,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1565,
+      "passed": false,
+      "measuredAt": "2026-11-29T11:50:59.346Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "Böyle bütçe yapmayı bırak.",
+          "back": "Stop budgeting like this."
+        },
+        {
+          "source": "Seriously.",
+          "target": "Cidden.",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "Herkes harcadığın her naira'yı yaz der, ama kimse bunu",
+          "back": "Everyone says log every naira you spend, but nobody"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false,
+      "note": "Passed the automated check; opens after a native speaker reviews the samples (the self-graded back-translation can miss errors in these languages)."
+    },
+    "en-ko": {
+      "pair": "en-ko",
+      "backTranslation": 86,
+      "glossary": 1,
+      "fit": 0.96,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1514,
+      "passed": false,
+      "measuredAt": "2026-11-29T11:51:19.628Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "이렇게 예산 짜지 마세요.",
+          "back": "Don't budget like this."
+        },
+        {
+          "source": "Seriously.",
+          "target": "진짜로요.",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "쓰는 naira 다 적으라는데, 실제로 그렇게",
+          "back": "They say track every naira you spend, but in reality"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false,
+      "note": "Passed the automated check; opens after a native speaker reviews the samples (the self-graded back-translation can miss errors in these languages)."
+    },
+    "en-it": {
+      "pair": "en-it",
+      "backTranslation": 85,
+      "glossary": 1,
+      "fit": 1,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1525,
+      "passed": false,
+      "measuredAt": "2026-11-29T11:51:39.707Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "Ok, basta budget così.",
+          "back": "Okay, enough budgeting."
+        },
+        {
+          "source": "Seriously.",
+          "target": "Davvero.",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "Tutti dicono di annotare ogni naira che spendi, e nessuno lo fa",
+          "back": "Everyone says to track every naira you spend, and nobody ever"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false,
+      "note": "Passed the automated check; opens after a native speaker reviews the samples (the self-graded back-translation can miss errors in these languages)."
+    },
+    "en-sw": {
+      "pair": "en-sw",
+      "backTranslation": 93,
+      "glossary": 1,
+      "fit": 0.96,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1611,
+      "passed": false,
+      "measuredAt": "2026-11-29T11:52:02.238Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "Sawa, acha bajeti hivi.",
+          "back": "OK, budget like this."
+        },
+        {
+          "source": "Seriously.",
+          "target": "Kweli.",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "Kila mtu husema uandike kila naira unayotumia, lakini hakuna anayefanya",
+          "back": "Everyone says track every naira you spend, but nobody does"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false,
+      "note": "Passed the automated check; opens after a native speaker reviews the samples (the self-graded back-translation can miss errors in these languages)."
+    },
+    "en-pcm": {
+      "pair": "en-pcm",
+      "backTranslation": 93,
+      "glossary": 1,
+      "fit": 1,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1468,
+      "passed": false,
+      "measuredAt": "2026-11-29T11:52:19.107Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "Abeg, no budget like dis.",
+          "back": "Please, don't budget like this."
+        },
+        {
+          "source": "Seriously.",
+          "target": "True.",
+          "back": "True."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "Everybody go say write every naira wey you spend, but nobody dey really do",
+          "back": "Everyone says to write down every naira you spend, but nobody really does"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false,
+      "note": "Passed the automated check; opens after a native speaker reviews the samples (the self-graded back-translation can miss errors in these languages)."
+    },
+    "en-yo": {
+      "pair": "en-yo",
+      "backTranslation": 86,
+      "glossary": 1,
+      "fit": 1,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1792,
+      "passed": false,
+      "measuredAt": "2026-11-29T11:52:54.166Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "Ó dàbọ̀, ẹ má ṣe ìṣúná báyìí.",
+          "back": "Stop budgeting like this."
+        },
+        {
+          "source": "Seriously.",
+          "target": "Lóòótọ́.",
+          "back": "Yes."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "Gbogbo èèyàn ní kí o kọ gbogbo naira tí o ná sílẹ̀, kò sí ẹni tó ń ṣe",
+          "back": "Everyone says to write down every naira you spend, but nobody does"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false,
+      "note": "Passed the automated check; opens after a native speaker reviews the samples (the self-graded back-translation can miss errors in these languages)."
+    },
+    "en-ha": {
+      "pair": "en-ha",
+      "backTranslation": 88,
+      "glossary": 1,
+      "fit": 1,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1593,
+      "passed": false,
+      "measuredAt": "2026-11-29T11:53:21.548Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "To, ku daina kasafi haka.",
+          "back": "Stop budgeting like this."
+        },
+        {
+          "source": "Seriously.",
+          "target": "Gaske.",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "Kowa ya ce ka rubuta kowace naira da ka kashe, amma babu mai yin",
+          "back": "Everyone says track every naira you spend, but nobody"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false,
+      "note": "Passed the automated check; opens after a native speaker reviews the samples (the self-graded back-translation can miss errors in these languages)."
+    },
+    "en-ig": {
+      "pair": "en-ig",
+      "backTranslation": 88,
+      "glossary": 1,
+      "fit": 0.96,
+      "creditsPerMinute": 1,
+      "tokensPerMinute": 1693,
+      "passed": false,
+      "measuredAt": "2026-11-29T11:53:50.561Z",
+      "samples": [
+        {
+          "source": "Okay, stop budgeting like this.",
+          "target": "Kwụsị ịhazi ego otu a.",
+          "back": "Stop budgeting like this."
+        },
+        {
+          "source": "Seriously.",
+          "target": "N'ezie.",
+          "back": "Really."
+        },
+        {
+          "source": "Everyone tells you to write down every naira you spend, and nobody actually does",
+          "target": "Onye ọ bụla na-asị dee naira ọ bụla i mefuru, ma ọ dịghị onye na-eme",
+          "back": "Everyone says track every naira you spend, but nobody does"
+        }
+      ],
+      "automatedPass": true,
+      "humanReviewed": false,
+      "note": "Passed the automated check; opens after a native speaker reviews the samples (the self-graded back-translation can miss errors in these languages)."
+    }
+  }
+}

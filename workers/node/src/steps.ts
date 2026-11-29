@@ -3,6 +3,7 @@ import { canReserve, committedCredits, settle, weekStartFor } from "@nelio/domai
 
 import { EDITOR_HANDLERS } from "./editor";
 import { EDITOR_RENDER_HANDLERS } from "./editor-render";
+import { TRANSLATE_HANDLERS } from "./translate";
 import { MEDIA_HANDLERS } from "./media";
 import { RENDER_HANDLERS } from "./render";
 import { RetryableStepError, type StepHandler, type StepOutcome } from "./step-types";
@@ -10,7 +11,7 @@ import { RetryableStepError, type StepHandler, type StepOutcome } from "./step-t
 export { RetryableStepError, type StepContext, type StepHandler, type StepOutcome } from "./step-types";
 
 /** Real handlers from Milestone 4 on: the media pipeline (see media.ts). */
-export const DEFAULT_HANDLERS: Record<string, StepHandler> = { ...MEDIA_HANDLERS, ...RENDER_HANDLERS, ...EDITOR_HANDLERS, ...EDITOR_RENDER_HANDLERS };
+export const DEFAULT_HANDLERS: Record<string, StepHandler> = { ...MEDIA_HANDLERS, ...RENDER_HANDLERS, ...EDITOR_HANDLERS, ...EDITOR_RENDER_HANDLERS, ...TRANSLATE_HANDLERS };
 
 const STEP_TIMEOUT_MS = 30 * 60 * 1000;
 const backoffMs = (attempt: number) => Math.min(30_000 * 2 ** (attempt - 1), 15 * 60_000);
@@ -38,6 +39,7 @@ export function runLabel(run: Loaded["run"]): string {
   if (run.agent) return `${run.agent.name} · run #${run.number}`;
   if (run.kind === "process") return `Processing ${run.asset?.filename ?? "video"}`;
   if (run.kind === "edit") return `Nelio AI edit #${run.number}`;
+  if (run.kind === "translate") return `Translating ${run.asset?.filename ?? "video"}`;
   return `Render #${run.number}`;
 }
 
@@ -104,6 +106,11 @@ async function finishRun(tx: Tx, s: Loaded, status: "done" | "failed" | "blocked
   await afterProcessRun(tx, s, status, reasonText);
   await afterRenderRun(tx, s, status, reasonText);
   await afterEditRun(tx, s, status, reasonText);
+  // A stopped translation: languages that didn't finish show as failed (their credits were never taken).
+  if (s.run.kind === "translate" && status !== "done") {
+    const stepIds = (await tx.runStep.findMany({ where: { runId: s.runId }, select: { id: true } })).map((x) => x.id);
+    await tx.translationTrack.updateMany({ where: { stepId: { in: stepIds }, status: { in: ["queued", "translating"] } }, data: { status: "failed", statusText: (reasonText ?? "The translation didn’t finish.").slice(0, 200) } });
+  }
 }
 
 /**
@@ -288,7 +295,7 @@ export async function sweepTimeouts(now = new Date()): Promise<number> {
       }
       await tx.runStep.updateMany({ where: { runId: run.id, status: { in: ["queued", "running"] } }, data: { status: "canceled", finishedAt: now } });
       await tx.agentRun.update({ where: { id: run.id }, data: { status: "failed", reason: "timeout", reasonText: "The run took too long and was stopped.", finishedAt: now } });
-      const title = run.agent ? `${run.agent.name} · run #${run.number}` : run.kind === "process" ? `Processing ${run.asset?.filename ?? "video"}` : run.kind === "edit" ? `Nelio AI edit #${run.number}` : `Render #${run.number}`;
+      const title = run.agent ? `${run.agent.name} · run #${run.number}` : run.kind === "process" ? `Processing ${run.asset?.filename ?? "video"}` : run.kind === "edit" ? `Nelio AI edit #${run.number}` : run.kind === "translate" ? `Translating ${run.asset?.filename ?? "video"}` : `Render #${run.number}`;
       if (run.kind === "edit") await tx.editorAiEdit.updateMany({ where: { runId: run.id, status: { in: ["queued", "running"] } }, data: { status: "failed", summary: "Nelio AI took too long and was stopped. Nothing was charged.", actualCredits: 0 } });
       await recordActivity(tx, { orgId: run.workspace.orgId, workspaceId: run.workspaceId, agentId: run.agent?.id ?? null, runId: run.id, type: "run.failed", status: "failed", title, detail: "The run took too long and was stopped." });
     });

@@ -185,16 +185,18 @@ model Workspace {
   updatedAt                 DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt                 DateTime?         @map("deleted_at") @db.Timestamptz(6)
 
-  org         Organization          @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  memberships WorkspaceMembership[]
-  invitations Invitation[]
-  auditEvents AuditEvent[]
-  agents      Agent[]
-  runs        AgentRun[]
-  activity    ActivityEvent[]
-  media       MediaAsset[]
-  licenses    LicenseAgreement[]
-  editorProjects EditorProject[]
+  org             Organization          @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  memberships     WorkspaceMembership[]
+  invitations     Invitation[]
+  auditEvents     AuditEvent[]
+  agents          Agent[]
+  runs            AgentRun[]
+  activity        ActivityEvent[]
+  media           MediaAsset[]
+  licenses        LicenseAgreement[]
+  editorProjects  EditorProject[]
+  translationJobs TranslationJob[]
+  glossaryTerms   GlossaryTerm[]
 
   // Lets child tables carry (workspace_id, org_id) with a foreign key that proves they match.
   @@unique([id, orgId])
@@ -673,6 +675,8 @@ enum RunKind {
   render
   /// Nelio Studio Editor: a Nelio AI edit (ED-02), shown as a preview to accept or undo.
   edit
+  /// Nelio Studio Translate: subtitles translated into other languages (TR-02), one step per language.
+  translate
 
   @@map("run_kind")
 }
@@ -702,36 +706,36 @@ enum PostState {
 /// A source video in the workspace (CL-01, CL-02). Files live in object storage under `storageKey`;
 /// the browser uploads them directly with signed multipart URLs and never sees storage credentials.
 model MediaAsset {
-  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  orgId            String            @map("org_id") @db.Uuid
-  workspaceId      String            @map("workspace_id") @db.Uuid
-  filename         String
-  contentType      String            @map("content_type")
-  sizeBytes        BigInt            @map("size_bytes")
-  durationSec      Float?            @map("duration_sec")
-  width            Int?
-  height           Int?
-  storageKey       String            @unique @map("storage_key")
-  multipartId      String?           @map("multipart_id")
-  status           MediaStatus       @default(uploading)
-  statusText       String?           @map("status_text")
-  rights           RightsBasis?
-  rightsNote       String?           @map("rights_note")
+  id                 String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orgId              String            @map("org_id") @db.Uuid
+  workspaceId        String            @map("workspace_id") @db.Uuid
+  filename           String
+  contentType        String            @map("content_type")
+  sizeBytes          BigInt            @map("size_bytes")
+  durationSec        Float?            @map("duration_sec")
+  width              Int?
+  height             Int?
+  storageKey         String            @unique @map("storage_key")
+  multipartId        String?           @map("multipart_id")
+  status             MediaStatus       @default(uploading)
+  statusText         String?           @map("status_text")
+  rights             RightsBasis?
+  rightsNote         String?           @map("rights_note")
   /// Short reference shown on clips ("rights r-881"), unique per workspace.
-  rightsRef        String            @map("rights_ref")
+  rightsRef          String            @map("rights_ref")
   /// Milestone 5: set when the video comes from a creator under a licence. Every use re-checks the licence.
-  licenseAgreementId String?         @map("license_agreement_id") @db.Uuid
-  creatorVideoId     String?         @map("creator_video_id") @db.Uuid
-  quality          ProcessingQuality @default(balanced)
-  language         String            @default("en")
-  estimatedCredits Int               @default(0) @map("estimated_credits")
-  actualCredits    Int               @default(0) @map("actual_credits")
-  uploadedByUserId String            @map("uploaded_by_user_id") @db.Uuid
-  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
-  deletedAt        DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  licenseAgreementId String?           @map("license_agreement_id") @db.Uuid
+  creatorVideoId     String?           @map("creator_video_id") @db.Uuid
+  quality            ProcessingQuality @default(balanced)
+  language           String            @default("en")
+  estimatedCredits   Int               @default(0) @map("estimated_credits")
+  actualCredits      Int               @default(0) @map("actual_credits")
+  uploadedByUserId   String            @map("uploaded_by_user_id") @db.Uuid
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt          DateTime?         @map("deleted_at") @db.Timestamptz(6)
 
-  workspace  Workspace       @relation(fields: [workspaceId, orgId], references: [id, orgId], onDelete: Cascade)
+  workspace  Workspace         @relation(fields: [workspaceId, orgId], references: [id, orgId], onDelete: Cascade)
   transcript Transcript?
   candidates ClipCandidate[]
   projects   ClipProject[]
@@ -1077,23 +1081,23 @@ model LicenseAgreement {
  * @nelio/domain; every save is a numbered version. Sources are workspace media (each use re-checks its licence).
  */
 model EditorProject {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  orgId       String    @map("org_id") @db.Uuid
-  workspaceId String    @map("workspace_id") @db.Uuid
-  name        String
-  format      String    @default("9:16")
-  timeline    Json
-  durationMs  Int       @default(0) @map("duration_ms")
-  version     Int       @default(1)
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orgId        String    @map("org_id") @db.Uuid
+  workspaceId  String    @map("workspace_id") @db.Uuid
+  name         String
+  format       String    @default("9:16")
+  timeline     Json
+  durationMs   Int       @default(0) @map("duration_ms")
+  version      Int       @default(1)
   /// The asset whose poster frame the projects list shows.
-  coverAssetId String?  @map("cover_asset_id") @db.Uuid
+  coverAssetId String?   @map("cover_asset_id") @db.Uuid
   /// Where it came from: blank | asset | clip | export | template | translation.
-  origin      String    @default("blank")
-  templateKey String?   @map("template_key")
-  createdById String    @map("created_by_id") @db.Uuid
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
-  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  origin       String    @default("blank")
+  templateKey  String?   @map("template_key")
+  createdById  String    @map("created_by_id") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6)
 
   workspace Workspace        @relation(fields: [workspaceId, orgId], references: [id, orgId], onDelete: Cascade)
   revisions EditorRevision[]
@@ -1162,4 +1166,73 @@ model EditorAiEdit {
 
   @@index([projectId, createdAt])
   @@map("editor_ai_edits")
+}
+
+/**
+ * Nelio Studio Translate (TR-01 to TR-04, subtitles in 4S): one video translated into one or more languages.
+ * Each language is a track with its lines; rendered versions are Editor projects (origin "translation").
+ */
+model TranslationJob {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orgId            String    @map("org_id") @db.Uuid
+  workspaceId      String    @map("workspace_id") @db.Uuid
+  assetId          String    @map("asset_id") @db.Uuid
+  name             String
+  sourceLanguage   String    @map("source_language")
+  /// subtitles (4S) | dub_preset | dub_voice | dub_lipsync (5S)
+  mode             String    @default("subtitles")
+  runId            String?   @unique @map("run_id") @db.Uuid
+  estimatedCredits Int       @default(0) @map("estimated_credits")
+  createdById      String    @map("created_by_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  workspace Workspace          @relation(fields: [workspaceId, orgId], references: [id, orgId], onDelete: Cascade)
+  tracks    TranslationTrack[]
+
+  @@unique([id, workspaceId])
+  @@index([workspaceId, createdAt])
+  @@map("translation_jobs")
+}
+
+/// One language of a translation: its lines (source and translated text with timing) and its rendered version.
+model TranslationTrack {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobId           String   @map("job_id") @db.Uuid
+  workspaceId     String   @map("workspace_id") @db.Uuid
+  language        String
+  /// queued | translating | ready | failed
+  status          String   @default("queued")
+  statusText      String?  @map("status_text")
+  lines           Json     @default("[]")
+  /// The run step that translates this language.
+  stepId          String?  @unique @map("step_id") @db.Uuid
+  /// The rendered language version (an Editor project with the translated captions).
+  editorProjectId String?  @map("editor_project_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  job TranslationJob @relation(fields: [jobId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+
+  @@unique([jobId, language])
+  @@map("translation_tracks")
+}
+
+/// TR-03 Glossary: brand names and terms kept as written (keep) or always translated one way (fixed).
+model GlossaryTerm {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orgId        String   @map("org_id") @db.Uuid
+  workspaceId  String   @map("workspace_id") @db.Uuid
+  term         String
+  /// keep | fixed
+  mode         String   @default("keep")
+  /// For "fixed": the translation per language code, e.g. {"fr": "budget"}.
+  translations Json     @default("{}")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  workspace Workspace @relation(fields: [workspaceId, orgId], references: [id, orgId], onDelete: Cascade)
+
+  @@unique([workspaceId, term])
+  @@map("glossary_terms")
 }

@@ -137,3 +137,21 @@ export async function rewriteForPlatform(args: { field: string; text: string; co
   if (response.stop_reason === "refusal" || !out || out.type !== "text") throw new Error("no text");
   return z.object({ text: z.string().min(1).max(20_000) }).parse(JSON.parse(out.text)).text.trim();
 }
+
+/** TR-03 "Shorten for me": one subtitle line rewritten to fit `maxChars`, keeping the listed terms exactly. */
+export async function shortenSubtitle(args: { source: string; target: string; language: string; maxChars: number; keep: string[] }): Promise<string> {
+  const { languageName } = await import("@nelio/domain");
+  const res = await ai().beta.messages.create({
+    model: MODEL,
+    max_tokens: 2000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["text"], properties: { text: { type: "string" } } } } },
+    system: "You are Nelio AI. You shorten subtitle lines so they can be read in time. Keep the meaning and the speaker's tone, and keep the listed terms exactly as written.",
+    messages: [{ role: "user", content: `Original line: ${args.source}\nCurrent ${languageName(args.language)} subtitle: ${args.target}\nRewrite the subtitle in ${languageName(args.language)} in at most ${args.maxChars} characters.${args.keep.length ? `\nKeep exactly: ${args.keep.join(", ")}` : ""}` }],
+  });
+  const block = res.content.find((b) => b.type === "text");
+  if (!block || block.type !== "text") throw new Error("no reply");
+  const text = z.object({ text: z.string().min(1).max(300) }).parse(JSON.parse(block.text)).text.trim();
+  return text;
+}

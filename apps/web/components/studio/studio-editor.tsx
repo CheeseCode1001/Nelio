@@ -11,8 +11,8 @@ import { NewProjectButton } from "@/components/editor/new-project-button";
 import { editWithWordsAction, saveVersionAction, startRenderAction } from "@/lib/actions/studio";
 import type { StudioData, StudioMoment } from "@/lib/studio";
 
-/** `editor`: ED-01, when the Editor is switched on; the header then offers "Open in Editor" (D-4S-6). */
-export interface StudioHrefs { library: string; variants: string; editor?: string }
+/** `editor`: ED-01, when the Editor is switched on; the header then offers "Open in Editor" (D-4S-6). `translate`: TR-02 for this video (D-4S-9). */
+export interface StudioHrefs { library: string; variants: string; editor?: string; translate?: string }
 
 const SPEAKER_TONE = ["text-accent-text", "text-ai-text", "text-ok-text", "text-warn-text"];
 
@@ -44,6 +44,7 @@ export function StudioHeader({ d, hrefs, onVersions, onRender, renderDisabled, e
         <Button variant="secondary" icon="clock" onClick={onVersions} disabled={!onVersions}>Versions</Button>
         <ButtonLink variant="secondary" icon="grid" href={hrefs.variants}>Variants</ButtonLink>
         {hrefs.editor && d.asset.status === "ready" ? <NewProjectButton slug={slug} base={hrefs.editor} variant="secondary" icon="file" source={projectId ? { kind: "clip", projectId } : { kind: "asset", assetId: d.asset.id }}>Open in Editor</NewProjectButton> : null}
+        {hrefs.translate && d.asset.status === "ready" ? <ButtonLink variant="secondary" icon="globe" href={hrefs.translate}>Translate</ButtonLink> : null}
         <Button icon="film" onClick={onRender} disabled={renderDisabled || !onRender}>Render · ≈{estimate} cr</Button>
       </div>
     </header>

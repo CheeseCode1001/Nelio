@@ -91,6 +91,11 @@ export const captionsSchema = z.object({
   language: z.string().min(2).max(10).default("en"),
   /** Edited caption lines, keyed by the line's start on the timeline ("ms"). */
   overrides: z.record(z.string(), z.string().max(200)).default({}),
+  /**
+   * Fixed caption lines in timeline time, used instead of the transcript (a Translate language version, TR-04).
+   * Absent for ordinary projects.
+   */
+  lines: z.array(z.object({ s: ms, e: ms, text: z.string().max(300) })).max(4000).optional(),
 });
 
 export const timelineSchema = z.object({
@@ -376,6 +381,13 @@ export interface CaptionLine { key: string; start: number; end: number; text: st
 /** Caption lines for the Captions panel and the renderer, with the user's edits applied. */
 export function captionLines(t: Timeline, words: Word[]): CaptionLine[] {
   const style = EDITOR_CAPTION_STYLES[t.captions.style];
+  if (t.captions.lines) {
+    return t.captions.lines.filter((l) => l.e > l.s && l.text.trim()).map((l) => {
+      const key = String(l.s);
+      const over = t.captions.overrides[key];
+      return { key, start: l.s, end: l.e, text: over ?? (style.upper ? l.text.toUpperCase() : l.text), edited: true };
+    });
+  }
   const lines: CaptionLine[] = [];
   let cur: Word[] = [];
   const flush = () => {

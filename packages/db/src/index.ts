@@ -9,3 +9,4 @@ export * from "./licensing";
 export * from "./editor";
 export * from "./editor-edits";
 export * from "./editor-export";
+export * from "./translate";
