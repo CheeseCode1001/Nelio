@@ -521,3 +521,10 @@ The owner asked for a more professional, image-rich feel, modelled on how Higgsf
 
   Mobile stacks these, with the pills wrapping.
 - The newsletter form is not wired to a provider yet. Ship it behind a flag and show the honest state until it is.
+- **404 (SY-03)**:
+  - a huge "4 0 4" in `surface-3`, with the white animated mascot standing in front of the 0 on a flat shadow and a playful "Error 404" tag;
+  - flat cloud shapes along the bottom edge, merging into a `surface-1` panel;
+  - "Oops, I think we’re lost", then "Back to home" (outlined pill with a back arrow) and "Go to Command Center";
+  - "Log in" top right.
+
+  On mobile it's the same layout, scaled down.
