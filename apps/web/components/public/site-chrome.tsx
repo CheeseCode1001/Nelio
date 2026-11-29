@@ -1,9 +1,9 @@
 "use client";
 
-import { ButtonLink, Icon, IconButton, Logo, PlatformBadge, ResponsiveDialog, cn } from "@nelio/ui";
+import { ButtonLink, Icon, IconButton, Logo, Mark, PlatformBadge, ResponsiveDialog, cn } from "@nelio/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 const NAV = [
   { label: "Product", href: "/product" },
@@ -61,58 +61,128 @@ export function SiteHeader() {
   );
 }
 
-/** Footer links. `desktop` items appear only from 768 px: the mobile board lists fewer. */
-const FOOTER: { title: string; links: { label: string; mobileLabel?: string; href: string; desktop?: boolean }[] }[] = [
-  // Dark-default refresh (28 Nov 2026): the Studio tools, each described on the product tour.
-  { title: "Studio", links: [{ label: "Clipping Studio", href: "/product#clipping" }, { label: "Editor", href: "/product#editor" }, { label: "Generate", href: "/product#generate" }, { label: "Transform", href: "/product#transform" }, { label: "Voice Lab", href: "/product#voice-lab" }, { label: "Translate", href: "/product#translate" }] },
-  { title: "Product", links: [{ label: "Features", href: "/product" }, { label: "Pricing", href: "/pricing" }, { label: "Status", href: "/status" }] },
-  // Creators and Businesses have no approved copy yet (B-16); only Agencies is live.
-  { title: "Use cases", links: [{ label: "Agencies", href: "/use-cases/agencies" }] },
-  { title: "Company", links: [{ label: "Licensing", href: "/licensing" }, { label: "Creator partners", href: "/creators/join", desktop: true }, { label: "FAQ", href: "/faq" }] },
-  { title: "Legal", links: [{ label: "Terms", href: "/legal/terms" }, { label: "Privacy", href: "/legal/privacy" }, { label: "Acceptable use", href: "/legal/acceptable-use", desktop: true }, { label: "Takedown requests", mobileLabel: "Takedowns", href: "/legal/takedown" }] },
+/** Footer pills (canvas refresh of 29 Nov 2026). `desktop`: shown from 768 px only, as the mobile board lists fewer. */
+const FOOT_NAV = [
+  { label: "Home", href: "/" },
+  { label: "Product", href: "/product" },
+  { label: "Use cases", href: "/use-cases/agencies" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "Licensing", href: "/licensing" },
+  { label: "FAQ", href: "/faq" },
+  { label: "Status", href: "/status" },
 ];
+const STUDIO = [
+  { label: "Clipping Studio", href: "/product#clipping" },
+  { label: "Editor", href: "/product#editor" },
+  { label: "Generate", href: "/product#generate" },
+  { label: "Transform", href: "/product#transform" },
+  { label: "Voice Lab", href: "/product#voice-lab" },
+  { label: "Translate", href: "/product#translate" },
+];
+const LEGAL = [
+  { label: "Terms", href: "/legal/terms" },
+  { label: "Privacy", href: "/legal/privacy" },
+  { label: "Acceptable use", href: "/legal/acceptable-use", desktop: true },
+  { label: "Takedown requests", mobileLabel: "Takedowns", href: "/legal/takedown" },
+];
+/** Nelio's own social accounts, shown only once their addresses are configured (no placeholder links). */
+const SOCIAL = [
+  { platform: "ig" as const, label: "Instagram", href: process.env.NEXT_PUBLIC_NELIO_INSTAGRAM_URL },
+  { platform: "yt" as const, label: "YouTube", href: process.env.NEXT_PUBLIC_NELIO_YOUTUBE_URL },
+  { platform: "tt" as const, label: "TikTok", href: process.env.NEXT_PUBLIC_NELIO_TIKTOK_URL },
+].filter((s) => s.href);
+const SUPPORT = process.env.NEXT_PUBLIC_SUPPORT_EMAIL ? `mailto:${process.env.NEXT_PUBLIC_SUPPORT_EMAIL}` : "/faq";
 
-/** Public footer (generator `pubfoot` on desktop, `mpubfoot` below 768 px) with the large flat "nelio" wordmark. */
+const Label = ({ children }: { children: ReactNode }) => <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[rgba(11,11,20,.62)]">{children}</span>;
+
+function Pill({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
+  return (
+    <Link href={href} className={cn("tap-target inline-flex w-fit items-center whitespace-nowrap rounded-full border-[1.5px] border-outline px-3 py-1 font-display text-[15px] font-bold leading-[1.3] text-outline no-underline hover:bg-outline hover:text-lime", className)}>
+      {children}
+    </Link>
+  );
+}
+
+/**
+ * Product updates (board): there's no mailing service yet, so the card says so instead of collecting addresses
+ * it couldn't send to (D-4S-10).
+ */
+function UpdatesCard() {
+  return (
+    <div className="box-border flex w-full flex-col gap-2.5 rounded-[22px] bg-white p-4 text-outline md:max-w-[300px] md:p-5">
+      <span className="font-display text-[22px] font-extrabold tracking-[-0.03em] md:text-[26px]">Product updates</span>
+      <span className="text-[12.5px] leading-[1.45] text-[#3A3F4E]">New tools and features, about once a month. Sign-ups open soon.</span>
+      <label htmlFor="nl-email" className="sr-only">Email address</label>
+      <input id="nl-email" type="email" placeholder="Email address" disabled className="box-border h-11 rounded-xl border border-[#D5D9E2] bg-white px-3.5 text-sm text-outline disabled:cursor-not-allowed disabled:opacity-70" />
+      <div className="flex items-center gap-2">
+        <button type="button" disabled className="h-11 flex-1 cursor-not-allowed rounded-full border-0 bg-outline px-[18px] text-left text-sm font-bold text-white opacity-70">Coming soon</button>
+        <span aria-hidden="true" className="box-border inline-flex size-11 items-center justify-center rounded-full border-2 border-outline bg-pink"><Icon name="arrowr" size={18} className="text-outline" /></span>
+      </div>
+    </div>
+  );
+}
+
+/** Public footer (canvas refresh of 29 Nov 2026): a lime panel with pill links, product updates and the large wordmark. */
 export function SiteFooter() {
   return (
-    <footer className="flex flex-col gap-6 overflow-hidden border-t border-border bg-surface-1 px-4 pt-10 md:block md:px-12 md:pt-14">
-      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 md:flex-row md:flex-wrap md:gap-12">
-        <div className="flex flex-col gap-6 md:flex-[1_1_260px] md:gap-3">
-          <Logo size={24} className="md:hidden" />
-          <Logo size={26} className="hidden md:inline-flex" />
-          <p className="m-0 text-sm leading-[1.55] text-muted">Your AI content team, under your control.</p>
-          <div className="hidden gap-2 md:flex">
-            <PlatformBadge platform="ig" size={30} />
-            <PlatformBadge platform="yt" size={30} />
-            <PlatformBadge platform="tt" size={30} />
+    <footer className="bg-bg px-3 pb-3 pt-2 md:px-6 md:pb-6">
+      <div className="relative flex flex-col gap-[22px] overflow-hidden rounded-[30px] bg-lime px-[18px] pb-[18px] pt-8 text-outline md:block md:rounded-[40px] md:px-12 md:pb-[26px] md:pt-[52px]">
+        <svg aria-hidden="true" width="520" height="218" viewBox="0 0 260 110" fill="none" className="pointer-events-none absolute -right-[60px] top-[120px] hidden rotate-[-24deg] md:block">
+          <path d="M-10 92 C 40 98, 70 70, 62 44 C 55 20, 22 24, 26 48 C 30 72, 78 80, 130 64 C 180 48, 220 26, 275 6" stroke="#2F5BFF" strokeWidth="22" strokeLinecap="round" />
+        </svg>
+        <div className="relative mx-auto flex max-w-[1300px] flex-col gap-[22px] md:flex-row md:gap-8">
+          <div className="flex flex-col gap-7 md:flex-[1.4_1_0]">
+            <span className="max-w-[440px] font-display text-[32px] font-extrabold leading-[1.04] tracking-[-0.045em] md:text-[54px] md:leading-[1.02]">Short-form that grows your brand.</span>
+            <div className="hidden flex-col gap-1.5 md:flex">
+              <Label>Contact</Label>
+              <Link href={SUPPORT} className="font-display text-[20px] font-extrabold text-outline no-underline hover:underline">Help centre &amp; support</Link>
+              <span className="text-sm text-[#1F2330]">Made in Lagos, Nigeria</span>
+            </div>
           </div>
-        </div>
-        <div className="grid grid-cols-2 gap-[22px] md:contents">
-          {FOOTER.map((c) => (
-            <div key={c.title} className="flex flex-col gap-2 md:min-w-[140px] md:gap-2.5">
-              <span className="text-sm font-extrabold text-text">{c.title}</span>
-              {c.links.map((l) => (
-                <Link key={l.href} href={l.href} className={cn("min-h-7 items-center text-sm text-muted no-underline hover:text-text md:min-h-0", l.desktop ? "hidden md:flex" : "flex")}>
-                  {l.mobileLabel ? (
-                    <>
-                      <span className="md:hidden">{l.mobileLabel}</span>
-                      <span className="hidden md:inline">{l.label}</span>
-                    </>
-                  ) : (
-                    l.label
-                  )}
-                </Link>
+          <nav aria-label="Footer" className="flex flex-col gap-2 md:flex-[1_1_0]">
+            <Label>Navigation</Label>
+            <div className="flex flex-wrap gap-2 md:flex-col">{FOOT_NAV.map((l) => <Pill key={l.href} href={l.href}>{l.label}</Pill>)}</div>
+          </nav>
+          <div className="flex flex-col gap-2 md:flex-[1_1_0]">
+            <div className="hidden flex-col gap-2 md:flex">
+              <Label>Studio</Label>
+              {STUDIO.map((l) => <Pill key={l.href} href={l.href}>{l.label}</Pill>)}
+              <span className="h-2.5" />
+            </div>
+            <Label>Legal</Label>
+            <div className="flex flex-wrap gap-2 md:flex-col">
+              {LEGAL.map((l) => (
+                <Pill key={l.href} href={l.href} className={l.desktop ? "hidden md:inline-flex" : undefined}>
+                  {l.mobileLabel ? <><span className="md:hidden">{l.mobileLabel}</span><span className="hidden md:inline">{l.label}</span></> : l.label}
+                </Pill>
               ))}
             </div>
-          ))}
+          </div>
+          <div className="relative z-[1] flex flex-col gap-[22px] md:flex-[1.1_1_0] md:items-end md:gap-[18px]">
+            {SOCIAL.length ? (
+              <div className="flex items-center gap-2.5">
+                <Label>Follow us</Label>
+                {SOCIAL.map((s) => (
+                  <a key={s.platform} href={s.href} aria-label={`Nelio on ${s.label}`} className="inline-flex size-11 items-center justify-center rounded-full bg-outline">
+                    <PlatformBadge platform={s.platform} size={22} />
+                  </a>
+                ))}
+              </div>
+            ) : null}
+            <UpdatesCard />
+          </div>
+        </div>
+        <div aria-hidden="true" className="relative mx-auto flex max-w-[1300px] items-center gap-3 overflow-hidden md:mt-10 md:gap-[18px]">
+          <Mark size={80} variant="black" className="translate-y-[5px] md:hidden" />
+          <Mark size={197} variant="black" className="hidden translate-y-[9px] md:block" />
+          <span className="whitespace-nowrap font-display text-[78px] font-extrabold leading-[0.8] tracking-[-0.06em] text-outline md:text-[230px]">nelio</span>
+        </div>
+        <div className="relative mx-auto flex max-w-[1300px] flex-wrap justify-between gap-2 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[rgba(11,11,20,.7)] md:mt-[18px] md:text-[11px]">
+          <span className="md:hidden">© 2026 Nelio · Prices in USD, pay in NGN</span>
+          <span className="hidden md:inline">© 2026 Nelio. All rights reserved.</span>
+          <span className="hidden md:inline">Prices in USD · pay in NGN at checkout</span>
         </div>
       </div>
-      <span className="text-[12.5px] text-muted md:hidden">© 2026 Nelio. Made in Lagos. Prices in USD, pay in NGN.</span>
-      <div className="mx-auto mt-8 hidden max-w-[1200px] justify-between text-[13px] text-muted md:flex">
-        <span>© 2026 Nelio. Made in Lagos.</span>
-        <span>Prices in USD · pay in NGN at checkout</span>
-      </div>
-      <div aria-hidden="true" className="select-none overflow-hidden whitespace-nowrap text-center font-display text-[72px] font-extrabold leading-[0.8] tracking-[-0.06em] text-surface-3 md:mt-6 md:text-[300px]">nelio</div>
     </footer>
   );
 }

@@ -316,7 +316,7 @@
    "x": 0,
    "y": 520,
    "w": 1440,
-   "h": 8700,
+   "h": 10060,
    "title": "M-01 Home",
    "page": "public",
    "expand": "fill"
@@ -325,7 +325,7 @@
    "x": 1520,
    "y": 520,
    "w": 1440,
-   "h": 3000,
+   "h": 2760,
    "title": "M-02 Product",
    "page": "public",
    "expand": "fill"
@@ -334,32 +334,32 @@
    "x": 3040,
    "y": 520,
    "w": 1440,
-   "h": 3300,
+   "h": 3080,
    "title": "M-03 Use cases",
    "page": "public",
    "expand": "fill"
   },
   "Pricing.dc.html": {
    "x": 0,
-   "y": 9380,
+   "y": 10740,
    "w": 1440,
-   "h": 2800,
+   "h": 2960,
    "title": "M-04 Pricing",
    "page": "public",
    "expand": "fill"
   },
   "Licensing.dc.html": {
    "x": 1520,
-   "y": 9380,
+   "y": 10740,
    "w": 1440,
-   "h": 2400,
+   "h": 2440,
    "title": "M-05 Licensing & Creator Partners",
    "page": "public",
    "expand": "fill"
   },
   "FAQ.dc.html": {
    "x": 3040,
-   "y": 9380,
+   "y": 10740,
    "w": 1440,
    "h": 1900,
    "title": "M-06 FAQ",
@@ -368,7 +368,7 @@
   },
   "Legal.dc.html": {
    "x": 0,
-   "y": 12340,
+   "y": 13860,
    "w": 1440,
    "h": 1700,
    "title": "M-07 Legal",
@@ -376,62 +376,71 @@
    "expand": "fill"
   },
   "Status.dc.html": {
-   "x": 0,
-   "y": 14500,
+   "x": 1520,
+   "y": 13860,
    "w": 1440,
-   "h": 1700,
+   "h": 1780,
    "title": "M-08 Status",
+   "page": "public",
+   "expand": "fill"
+  },
+  "NotFound-Public.dc.html": {
+   "x": 0,
+   "y": 16100,
+   "w": 1440,
+   "h": 900,
+   "title": "M-09 Page not found (404)",
    "page": "public",
    "expand": "fill"
   },
   "Home-Mobile.dc.html": {
    "x": 1520,
-   "y": 14500,
+   "y": 16100,
    "w": 924,
-   "h": 14930,
+   "h": 17242,
    "title": "M-01 Home \u00b7 Mobile",
    "page": "public",
    "expand": "fill"
   },
   "Product-Mobile.dc.html": {
    "x": 2524,
-   "y": 14500,
+   "y": 16100,
    "w": 486,
-   "h": 5240,
+   "h": 4832,
    "title": "M-02 Product \u00b7 Mobile",
    "page": "public",
    "expand": "fill"
   },
   "UseCases-Mobile.dc.html": {
    "x": 3090,
-   "y": 14500,
+   "y": 16100,
    "w": 486,
-   "h": 5750,
+   "h": 5376,
    "title": "M-03 Use cases \u00b7 Mobile",
    "page": "public",
    "expand": "fill"
   },
   "Pricing-Mobile.dc.html": {
    "x": 3656,
-   "y": 14500,
+   "y": 16100,
    "w": 486,
-   "h": 4900,
+   "h": 5172,
    "title": "M-04 Pricing \u00b7 Mobile",
    "page": "public",
    "expand": "fill"
   },
   "Licensing-Mobile.dc.html": {
    "x": 4222,
-   "y": 14500,
+   "y": 16100,
    "w": 486,
-   "h": 4220,
+   "h": 4288,
    "title": "M-05 Licensing & Creator Partners \u00b7 Mobile",
    "page": "public",
    "expand": "fill"
   },
   "FAQ-Mobile.dc.html": {
    "x": 4788,
-   "y": 14500,
+   "y": 16100,
    "w": 486,
    "h": 3370,
    "title": "M-06 FAQ \u00b7 Mobile",
@@ -440,7 +449,7 @@
   },
   "Legal-Mobile.dc.html": {
    "x": 5354,
-   "y": 14500,
+   "y": 16100,
    "w": 486,
    "h": 3030,
    "title": "M-07 Legal \u00b7 Mobile",
@@ -449,10 +458,19 @@
   },
   "Status-Mobile.dc.html": {
    "x": 5920,
-   "y": 14500,
+   "y": 16100,
    "w": 486,
-   "h": 3030,
+   "h": 3166,
    "title": "M-08 Status \u00b7 Mobile",
+   "page": "public",
+   "expand": "fill"
+  },
+  "NotFound-Public-Mobile.dc.html": {
+   "x": 6486,
+   "y": 16100,
+   "w": 486,
+   "h": 1670,
+   "title": "M-09 Page not found (404) \u00b7 Mobile",
    "page": "public",
    "expand": "fill"
   },
@@ -4376,6 +4394,7 @@
   "FAQ.dc.html",
   "Legal.dc.html",
   "Status.dc.html",
+  "NotFound-Public.dc.html",
   "Home-Mobile.dc.html",
   "Product-Mobile.dc.html",
   "UseCases-Mobile.dc.html",
@@ -4384,6 +4403,7 @@
   "FAQ-Mobile.dc.html",
   "Legal-Mobile.dc.html",
   "Status-Mobile.dc.html",
+  "NotFound-Public-Mobile.dc.html",
   "SignUp.dc.html",
   "SignUp-Error.dc.html",
   "SignUp-Taken.dc.html",
@@ -4875,12 +4895,12 @@
    "fill": "blue",
    "page": "public"
   },
-  "n_M_08": {
+  "n_M_09": {
    "x": 0,
-   "y": 14200,
-   "text": "M-08 Status",
+   "y": 15800,
+   "text": "M-09 Page not found (404)",
    "kind": "title1",
-   "maxW": 6406,
+   "maxW": 6972,
    "page": "public",
    "w": 240
   },

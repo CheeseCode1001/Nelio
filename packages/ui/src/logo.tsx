@@ -17,7 +17,9 @@ const FILL: Record<MarkVariant | "auto", string> = { black: "#0B0B14", gray: "#8
 const fill: CSSProperties = { transformBox: "fill-box", transformOrigin: "center" };
 
 export function Mark({ size = 32, variant = "auto", animated = false, label, className }: { size?: number; variant?: MarkVariant | "auto"; animated?: boolean; label?: string; className?: string }) {
-  const id = "nelio-mark-cut";
+  // One mask per size: the same id twice would make a mark use the mask of a copy hidden by CSS (display: none
+  // masks don't render), and the face would disappear. Pages show at most one mark per size at a time.
+  const id = `nelio-mark-cut-${size}`;
   return (
     <svg
       width={size}

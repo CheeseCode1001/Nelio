@@ -2,7 +2,8 @@
  * Screen registry: every operator-app screen with its route (B §5) and the milestone that builds it
  * (DESIGN_TRACEABILITY.md §5). Navigation, the command palette and the "not built yet" stand-in all read this.
  */
-export const CURRENT_MILESTONE = 5;
+/** 5.1 = Milestone 4S (Studio Editor and Translate subtitles), finished 29 Nov 2026. */
+export const CURRENT_MILESTONE = 5.1;
 
 // Read from the host app's environment (Next.js inlines NEXT_PUBLIC_* values at build time).
 declare const process: { env: Record<string, string | undefined> };

@@ -1,6 +1,6 @@
-import { Bubble, Card, Chip, Icon, Illustration, Row, RowList, Sticker, photoSrc } from "@nelio/ui";
+import { Bubble, ButtonLink, Card, Chip, Icon, Illustration, Row, RowList, Sticker, photoSrc } from "@nelio/ui";
 import type { Metadata } from "next";
-import { Big, Eyebrow, Section, SectionHeading } from "@/components/public/blocks";
+import { Big, Eyebrow, PhotoNote, Section, SectionHeading, SplitHero } from "@/components/public/blocks";
 
 export const metadata: Metadata = { title: "How Nelio works" };
 
@@ -11,19 +11,19 @@ export const metadata: Metadata = { title: "How Nelio works" };
 export default function ProductPage() {
   return (
     <>
-      {/* Hero (dark-default refresh, 28 Nov 2026): a film-set photo under a 58% overlay, white type, in both themes. */}
-      <div className="relative flex min-h-[328px] flex-col justify-center overflow-hidden bg-[#0D0E10] md:min-h-[460px]">
-        <div role="img" aria-label="A film crew on set" className="absolute inset-0">
-          {/* eslint-disable-next-line @next/next/no-img-element -- design photo, full-bleed crop */}
-          <img src={photoSrc("s11")} alt="" className="absolute inset-0 size-full object-cover object-center" />
-        </div>
-        <div aria-hidden="true" className="absolute inset-0 bg-[rgba(13,14,16,0.58)]" />
-        <div data-enter="" className="relative flex flex-col items-center gap-5 px-[18px] py-7 text-center text-white md:px-12 md:py-14">
-          <Sticker fill="lime" rotate={-3}>Product tour</Sticker>
-          <Big size={72} className="text-white">How Nelio works</Big>
-          <p className="m-0 max-w-[640px] text-lg leading-[1.55] text-white/85">One studio for clipping, generating, captions, approvals and publishing.</p>
-        </div>
-      </div>
+      {/* Hero (canvas refresh of 29 Nov 2026): the split hero with a scored clip on the photo. */}
+      <SplitHero
+        photo={photoSrc("s14")}
+        position="center 55%"
+        label="A quiet city street at night"
+        minH={480}
+        corner={<PhotoNote avatar={photoSrc("p1")} title="Clip scored 82" sub="Ranked by Nelio AI · estimate"><Sticker fill="lime" rotate={3} size={12}>Top pick</Sticker></PhotoNote>}
+      >
+        <Sticker fill="lime" rotate={-3}>Product tour</Sticker>
+        <Big size={62} mobile={38} className="text-white">How Nelio works</Big>
+        <p className="m-0 max-w-[640px] text-lg leading-[1.55] text-white/85">One studio for clipping, generating, captions, approvals and publishing.</p>
+        <ButtonLink href="/signup" variant="cta" size="lg" arrow>Start free</ButtonLink>
+      </SplitHero>
       <Section>
         <div className="flex flex-wrap items-center gap-10">
           <div data-reveal="" className="flex-[1_1_520px] rounded-feature bg-accent p-4 md:p-7">

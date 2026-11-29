@@ -71,3 +71,18 @@ Scope from Master Prompt 2 §"Implementation sequence" 4S and `DESIGN_TRACEABILI
 - The benchmark (B-17, `pnpm --filter @nelio/worker-node bench:translate`) ran on the fixture talk on 29 Nov 2026: all 19 pairs from English met the automated bar (back-translation ≥ 80, every glossary term kept, ≥ 90% of lines fit their timing). The same model translates, back-translates and grades, so errors can cancel out; spot checks found "Ó dàbọ̀" ("goodbye") for "Okay" in Yoruba and a dropped "stop" in Swahili. So the first wave (Spanish, French, Portuguese, Arabic, Mandarin Chinese, Hindi, German, Japanese, Russian) is open, and the second wave (Indonesian, Bengali, Turkish, Korean, Italian, Swahili, Nigerian Pidgin, Yoruba, Hausa, Igbo) stays "Coming soon" until a native speaker reviews its samples (`humanReviewed` in `translation-benchmark.json`). The specialist cross-check service named in B-17 isn't set up; adding it would strengthen the check. Results, scores and samples are in `packages/domain/src/translation-benchmark.json`.
 - The board's launch set ("English, French, Spanish, Portuguese, Arabic, Nigerian Pidgin, Yoruba, Hausa, Igbo") differs from B-17's decided waves; TR-02 lists the languages that are actually open and names the rest as coming soon.
 - Entry points: "Translate" in the Editor's Captions panel and in the CL-03 header open TR-02 with that video.
+
+**D-4S-10: Canvas sync at the end of 4S (slice 6, 29 Nov 2026).**
+- The Studio canvas matched `docs/design/E_hifi/canvas-studio/` exactly. The main canvas had 18 changed boards and 2 new ones (NotFound-Public and its mobile board); all are copied into `docs/design/E_hifi/canvas/` and built:
+  - A new public footer on every public page: a lime panel with pill links (Navigation, Studio, Legal), "Product updates", the large wordmark and the copyright lines.
+  - Home: a new hero (mascot tile, headline, upload pill, five upright phones; three on phones), a new "You stay in control" section with three cards, and the "Flexible plans" teaser removed.
+  - Product, Pricing, Licensing and Use cases: a split hero (title on ink, photo beside it). Product's photo carries "Clip scored 82 · Top pick" and a "Start free" button; Pricing's carries "Spend cap reached · Hard limit". The panels sit side by side from 1024 px (the text panel is 46% wide up to 1280 px, 41% above, so the longest button fits) and stack below.
+  - Licensing: "How it works / You stay in control of every clip." with four photo step cards; they scroll sideways on phones.
+  - Page not found: a big "404" with the mascot in front and "Oops, I think we’re lost". The public and signed-in boards are the same page.
+- Honest states where the boards draw things that don't exist yet:
+  - "Product updates" has no mailing service, so the card says "Sign-ups open soon" and its field and button are disabled ("Coming soon").
+  - "Follow us" shows only the accounts whose addresses are configured (`NEXT_PUBLIC_NELIO_INSTAGRAM_URL`, `…_YOUTUBE_URL`, `…_TIKTOK_URL`); with none set it is hidden.
+  - "Help centre & support" opens the support email when `NEXT_PUBLIC_SUPPORT_EMAIL` is set, and the FAQ otherwise.
+  - Use cases still leaves out the segment tabs (no Creators or Businesses copy, B-16) and "Book a demo" (no sales contact, B-15).
+- The mascot's cut-out mask now has one id per size, so a page that shows a mark twice (one copy hidden by CSS) keeps its face.
+- `CURRENT_MILESTONE` is 5.1 (4S). The Editor and Translate screens still need their Studio tool flag in production (`NEXT_PUBLIC_STUDIO_TOOLS`).

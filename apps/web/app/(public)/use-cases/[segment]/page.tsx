@@ -2,7 +2,7 @@ import { Bubble, ButtonLink, Illustration, photoSrc, type IconName, type PhotoKe
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Big, Highlight, Section } from "@/components/public/blocks";
+import { Big, Highlight, Section, SplitHero } from "@/components/public/blocks";
 
 export const metadata: Metadata = { title: "Nelio for agencies" };
 
@@ -37,27 +37,25 @@ export default async function UseCasePage({ params }: { params: Promise<{ segmen
   if (segment !== "agencies") notFound();
   return (
     <>
-      <Section>
-        <div className="flex flex-wrap items-center gap-10">
-          <div data-enter="" className="flex flex-[1_1_520px] flex-col gap-5">
-            <Big size={64}>Run every client <Highlight>from one place</Highlight></Big>
-            <p className="m-0 text-[17px] leading-[1.55] text-muted md:text-[19px]">Separate client workspaces, client logins and per-platform approvals, with an audit trail for every decision.</p>
-            <div className="flex flex-wrap gap-3">
-              <ButtonLink href="/signup" variant="cta" size="lg" arrow>Start agency trial</ButtonLink>
-            </div>
+      {/* Hero (canvas refresh of 29 Nov 2026): the split hero with the client-workspaces illustration on the photo. */}
+      <SplitHero
+        photo={photoSrc("p9")}
+        position="center 30%"
+        label="An agency creator recording in a studio"
+        minH={520}
+        corner={
+          <div className="absolute bottom-1.5 right-2 z-[2] md:bottom-3.5 md:right-[18px]">
+            <Illustration name="clients" width={110} className="md:hidden" />
+            <Illustration name="clients" width={170} className="hidden md:block" />
           </div>
-          <div className="relative flex min-w-0 flex-[1_1_420px] justify-center">
-            <div role="img" aria-label="Agency team members and creators" className="relative mx-auto w-full max-w-[460px]">
-              <div className="grid grid-cols-2 gap-3.5">
-                {(["p9", "p6", "p10", "p8"] as const).map((k) => (
-                  <div key={k} className="relative aspect-[4/5] overflow-hidden rounded-[22px] border-2 border-white/15 bg-surface-3"><Pic k={k} /></div>
-                ))}
-              </div>
-              <div className="absolute -bottom-7 -left-6 z-[2]"><Illustration name="clients" width={170} /></div>
-            </div>
-          </div>
+        }
+      >
+        <Big size={56} mobile={35} className="text-white">Run every client <Highlight>from one place</Highlight></Big>
+        <p className="m-0 text-[17px] leading-[1.55] text-[#A1A3AA]">Separate client workspaces, client logins and per-platform approvals, with an audit trail for every decision.</p>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink href="/signup" variant="cta" size="lg" arrow>Start agency trial</ButtonLink>
         </div>
-      </Section>
+      </SplitHero>
       <Section>
         <div data-reveal="" className="flex flex-col items-center gap-3 text-center">
           <span className="text-xs font-extrabold uppercase tracking-[0.08em] text-accent-text">Who it’s for</span>

@@ -1,6 +1,6 @@
 import { Banner, ButtonLink, Icon, Illustration, Sticker, photoSrc } from "@nelio/ui";
 import type { Metadata } from "next";
-import { Big, Section, SectionHeading } from "@/components/public/blocks";
+import { Big, PhotoNote, Section, SectionHeading, SplitHero } from "@/components/public/blocks";
 
 export const metadata: Metadata = { title: "Pricing" };
 
@@ -31,23 +31,22 @@ const PLANS = [
 export default function PricingPage() {
   return (
     <>
-      {/* Hero (dark-default refresh, 28 Nov 2026): a studio-camera photo under a 58% overlay, white type, in both themes. */}
-      <div className="relative flex min-h-[300px] flex-col justify-center overflow-hidden bg-[#0D0E10] md:min-h-[420px]">
-        <div role="img" aria-label="A camera recording a studio session" className="absolute inset-0">
-          {/* eslint-disable-next-line @next/next/no-img-element -- design photo, full-bleed crop */}
-          <img src={photoSrc("s6")} alt="" className="absolute inset-0 size-full object-cover object-center" />
+      {/* Hero (canvas refresh of 29 Nov 2026): the split hero; the photo note shows what a spend cap does. */}
+      <SplitHero
+        photo={photoSrc("s1")}
+        position="center 60%"
+        label="An empty neon-lit street at night"
+        minH={440}
+        corner={<PhotoNote avatar={photoSrc("p8")} title="Spend cap reached" sub="Agents paused, nothing overspent"><Sticker fill="cyan" rotate={3} size={12}>Hard limit</Sticker></PhotoNote>}
+      >
+        <span className="text-xs font-extrabold uppercase tracking-[0.08em] text-lime">Flexible plans</span>
+        <Big size={62} mobile={38} className="text-white">Simple plans. Hard limits.</Big>
+        <p className="m-0 max-w-[640px] text-lg leading-[1.55] text-white/85">Prices in USD. Pay in naira at checkout where supported. You’ll see the exact amount before you confirm.</p>
+        <div role="group" aria-label="Billing period" className="tab-scroll max-w-full gap-0.5 rounded-full border border-[#2B2E34] bg-[#16171A] p-1">
+          <span aria-current="true" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full bg-[#F5F6F7] px-4 py-[9px] text-sm font-bold text-[#0D0E10]">Monthly</span>
+          <span aria-disabled="true" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-4 py-[9px] text-sm font-bold text-[#A1A3AA]">Yearly · coming later</span>
         </div>
-        <div aria-hidden="true" className="absolute inset-0 bg-[rgba(13,14,16,0.58)]" />
-        <div data-enter="" className="relative flex flex-col items-center gap-5 px-[18px] py-7 text-center text-white md:px-12 md:py-14">
-          <span className="text-xs font-extrabold uppercase tracking-[0.08em] text-lime">Flexible plans</span>
-          <Big size={68} mobile={40} className="text-white">Simple plans. Hard limits.</Big>
-          <p className="m-0 max-w-[640px] text-lg leading-[1.55] text-white/85">Prices in USD. Pay in naira at checkout where supported. You’ll see the exact amount before you confirm.</p>
-          <div role="group" aria-label="Billing period" className="tab-scroll gap-0.5 rounded-full border border-border bg-surface-1 p-1">
-            <span aria-current="true" className="inline-flex min-h-10 items-center rounded-full bg-ink px-4 py-[9px] text-sm font-bold text-on-ink">Monthly</span>
-            <span aria-disabled="true" className="inline-flex min-h-10 items-center rounded-full px-4 py-[9px] text-sm font-bold text-muted">Yearly · coming later</span>
-          </div>
-        </div>
-      </div>
+      </SplitHero>
       <Section>
         <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))] md:gap-[18px]">
           {PLANS.map((p) => {
