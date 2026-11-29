@@ -503,3 +503,20 @@ The owner asked for a more professional, image-rich feel, modelled on how Higgsf
 - **Kept as-is (do not restyle):** logo and mascot, type (Plus Jakarta Sans + Inter), buttons, illustrations, skeleton loaders, card family A–H, toasts, form controls. **Tags and badges stay playful** (sticker style, slight tilt, hard outline).
 - The "Made with Nelio" gallery is sample content and says so. Show real creator projects only after creators opt in.
 - Images: Unsplash photos served from canvas assets. In production use our own licensed media or opted-in creator content, never hotlinks.
+
+### 6.16 Public site: bento heroes and lime footer (owner references, 29 Nov 2026)
+
+- **Bento hero** (`BentoHero`) on Home, Product, Use cases, Pricing and Licensing: one rounded container (`surface-1`, radius 38) holding a near-black text tile (`#0B0B14`, radius 30, lime loop stroke in the corner) and a large rounded photo tile with a small floating card (avatar, two lines, playful tag) or one of our illustrations pinned on it. On mobile the photo tile stacks under the text tile.
+- **Stats band** (`StatRow`) under the Home hero. Facts only (30+ languages, 1 → 7, 3-day trial, pay in naira). Never invented user counts or revenue.
+- **Overlap cards** (`OverlapCards`): a photo band with three cards rising over its bottom edge, each with an icon chip, title, line and a pill button. On mobile the cards scroll sideways.
+- **Footer** (`PublicFooter`): a flat lime panel (`#B6F24A`, radius 40, ink text) inside the dark page, containing:
+  - the headline "Short-form that grows your brand." and contact;
+  - outlined pill links (Navigation, Studio, Legal);
+  - "Follow us" social circles;
+  - a white "Product updates" card (email field, Subscribe pill and a round pink arrow);
+  - a blue loop stroke (desktop only);
+  - the large ink mascot and wordmark lockup;
+  - an uppercase legal line.
+
+  Mobile stacks these, with the pills wrapping.
+- The newsletter form is not wired to a provider yet. Ship it behind a flag and show the honest state until it is.
