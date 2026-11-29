@@ -527,4 +527,4 @@ The owner asked for a more professional, image-rich feel, modelled on how Higgsf
   - "Oops, I think we’re lost", then "Back to home" (outlined pill with a back arrow) and "Go to Command Center";
   - "Log in" top right.
 
-  On mobile it's the same layout, scaled down.
+  On mobile it's the same layout, scaled down. The same page also appears on the Public site canvas page as M-09.
