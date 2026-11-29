@@ -407,7 +407,7 @@ The owner asked for a more professional, image-rich feel, modelled on how Higgsf
 
 - **Home hero** (owner reference, 29 Nov): centred and showcase-style. It stacks the lime app mark (ink mascot), the headline over two lines with the lime highlight, the subline, the upload bar and a "no card needed" note. Below sits a row of five phones showing shorts. The middle phone is largest; the others step down and the outer two run off the screen edges. Mobile shows three phones.
 - **Bento hero** (`BentoHero`) on Product, Use cases, Pricing and Licensing: one rounded container (`surface-1`, radius 38) holding a near-black text tile (`#0B0B14`, radius 30, lime loop stroke in the corner) and a large rounded photo tile with a small floating card (avatar, two lines, playful tag) or one of our illustrations pinned on it. On mobile the photo tile stacks under the text tile.
-- **Stats band** (`StatRow`) under the Home hero. Facts only (30+ languages, 1 → 7, 3-day trial, pay in naira). Never invented user counts or revenue.
+- (Removed 29 Nov: the stats band under the Home hero was taken out at the owner’s request.)
 - **Overlap cards** (`OverlapCards`): a photo band with three cards rising over its bottom edge, each with an icon chip, title, line and a pill button. On mobile the cards scroll sideways.
 - **Footer** (`PublicFooter`): a flat lime panel (`#B6F24A`, radius 40, ink text) inside the dark page, containing:
   - the headline "Short-form that grows your brand." and contact;
