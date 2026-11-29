@@ -1,4 +1,4 @@
-import { duration, emptyTimeline, timelineFrom, type EditorFormat, type Timeline } from "@nelio/domain";
+import { duration, emptyTimeline, templateFor, templateTimeline, timelineFrom, type EditorFormat, type Timeline, type Word } from "@nelio/domain";
 import type { Db } from "./client";
 import { recordActivity } from "./jobs";
 import { licenseForAsset } from "./licensing";
@@ -8,12 +8,32 @@ export type EditorStart =
   | { kind: "blank"; format: EditorFormat }
   | { kind: "asset"; assetId: string }
   | { kind: "clip"; projectId: string }
-  | { kind: "export"; renderId: string };
+  | { kind: "export"; renderId: string }
+  /** ED-04: a template's layout, with a video placed in it or none. */
+  | { kind: "template"; template: string; assetId: string | null };
 
 type Fail = { ok: false; error: string };
 
-async function startingPoint(client: Db, workspaceId: string, src: EditorStart): Promise<{ name: string; timeline: Timeline; coverAssetId: string | null; origin: string } | Fail> {
+async function fromTemplate(client: Db, workspaceId: string, src: { template: string; assetId: string | null }): Promise<{ name: string; timeline: Timeline; coverAssetId: string | null; origin: string; templateKey: string } | Fail> {
+  const tpl = templateFor(src.template);
+  if (!tpl) return { ok: false, error: "That template isn’t available." };
+  const kit = await client.brandKit.findFirst({ where: { workspaceId }, orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }], select: { colours: true, accent: true } });
+  const colour = kit?.colours[0] ?? kit?.accent ?? undefined;
+  if (!src.assetId) return { name: `${tpl.title} · edit`, timeline: templateTimeline(tpl, null, { colour }), coverAssetId: null, origin: "template", templateKey: tpl.key };
+  const a = await client.mediaAsset.findFirst({ where: { id: src.assetId, workspaceId, deletedAt: null }, select: { id: true, filename: true, status: true, durationSec: true, transcript: { select: { words: true, language: true } } } });
+  if (!a) return { ok: false, error: "This video was deleted." };
+  if (a.status !== "ready") return { ok: false, error: "This video isn’t ready to edit yet." };
+  const lic = await licenseForAsset(client, a.id, { action: "render" });
+  if (lic && !lic.check.ok) return { ok: false, error: lic.check.message };
+  const name = a.filename.replace(/\.[^.]+$/, "");
+  const t = templateTimeline(tpl, { assetId: a.id, durationMs: Math.round((a.durationSec ?? 0) * 1000), words: (a.transcript?.words as unknown as Word[] | undefined) ?? [] }, { colour, hook: name.replace(/[_-]+/g, " "), language: a.transcript?.language });
+  if (duration(t) <= 0) return { ok: false, error: "This video has no length to edit." };
+  return { name: `${name} · ${tpl.title}`, timeline: t, coverAssetId: a.id, origin: "template", templateKey: tpl.key };
+}
+
+async function startingPoint(client: Db, workspaceId: string, src: EditorStart): Promise<{ name: string; timeline: Timeline; coverAssetId: string | null; origin: string; templateKey?: string } | Fail> {
   if (src.kind === "blank") return { name: "Untitled edit", timeline: emptyTimeline(src.format), coverAssetId: null, origin: "blank" };
+  if (src.kind === "template") return fromTemplate(client, workspaceId, src);
 
   let assetId: string, inMs: number, outMs: number | null, format: EditorFormat = "9:16", hook = "", name: string;
   if (src.kind === "asset") {
@@ -52,7 +72,7 @@ export async function createEditorProject(
     const p = await tx.editorProject.create({
       data: {
         orgId: args.orgId, workspaceId: args.workspaceId, name: start.name.slice(0, 120), format: start.timeline.format, timeline: start.timeline as object,
-        durationMs: duration(start.timeline), version: 1, coverAssetId: start.coverAssetId, origin: start.origin, createdById: args.userId,
+        durationMs: duration(start.timeline), version: 1, coverAssetId: start.coverAssetId, origin: start.origin, templateKey: start.templateKey ?? null, createdById: args.userId,
       },
       select: { id: true },
     });

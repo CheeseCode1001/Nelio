@@ -32,6 +32,7 @@ const DEV_PAGES = [
   { href: "/dev/ui/payouts", label: "LI-10 gated" },
   { href: "/dev/ui/editor", label: "ED-01 states" },
   { href: "/dev/ui/editor/workspace", label: "ED-02 states" },
+  { href: "/dev/ui/editor/templates", label: "ED-04 states" },
 ];
 
 export function DevNav({ current }: { current: string }) {

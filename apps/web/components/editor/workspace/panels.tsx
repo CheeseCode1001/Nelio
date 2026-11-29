@@ -286,7 +286,7 @@ export function TransitionsPanel({ t, selected, readOnly, change }: { t: Timelin
             value={value}
             disabled={readOnly}
             onChange={(v) => change(updateClip(t, clip.id, { transitionIn: v === "none" ? undefined : { type: v as "fade" | "dissolve", ms: clip.transitionIn?.ms ?? 500 } }))}
-            options={[{ value: "none", label: "Cut" }, { value: "fade", label: "Fade" }, { value: "dissolve", label: "Dissolve" }, { value: "slide", label: "Slide", soon: true }, { value: "wipe", label: "Wipe", soon: true }]}
+            options={[{ value: "none", label: "Cut" }, { value: "fade", label: "Fade through black" }, { value: "dissolve", label: "Dissolve", soon: true }, { value: "slide", label: "Slide", soon: true }, { value: "wipe", label: "Wipe", soon: true }]}
           />
           {clip.transitionIn ? <Slider id="tr-ms" label="Length" value={clip.transitionIn.ms} min={100} max={2000} step={100} onChange={(v) => change(updateClip(t, clip.id, { transitionIn: { ...clip.transitionIn!, ms: v } }))} disabled={readOnly} format={(v) => `${(v / 1000).toFixed(1)} s`} /> : null}
         </>

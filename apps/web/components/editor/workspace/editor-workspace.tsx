@@ -3,22 +3,24 @@
 import type { AiEditView } from "@nelio/db";
 import {
   CLIP_FORMATS, EDITOR_CAPTION_STYLES, LIMITS_EDITOR, addClip, captionLines, cleanupSummary, clipDuration, describeTimelineChanges, duration, editorClock,
-  mediaClip, rippleDelete, split, timelineWords, trim, updateClip, video, type MediaClip, type Timeline, type Word,
+  editorExportEstimate, mediaClip, rippleDelete, split, timelineWords, trim, updateClip, video, type ExportSettings, type MediaClip, type Timeline, type Word,
 } from "@nelio/domain";
 import { Banner, Button, Chip, GlassChip, Icon, PlayDisc, ResponsiveDialog, ShortFrame, cn } from "@nelio/ui";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  acceptAiEditAction, aiEditStatusAction, editorAssetAction, revisionTimelineAction, saveEditorAction, startAiEditAction, undoAiEditAction,
+  acceptAiEditAction, aiEditStatusAction, editorAssetAction, exportCheckAction, exportStatusAction, revisionTimelineAction, saveEditorAction, startAiEditAction,
+  startExportAction, undoAiEditAction, type EditorExportView,
 } from "@/lib/actions/editor";
 import type { EditorAsset, EditorWorkspaceData } from "@/lib/editor-workspace";
+import { ExportDialog, ExportFailedDialog, ExportNotice } from "./export-dialog";
 import { AdjustPanel, AiPanel, AudioPanel, CaptionsPanel, EffectsPanel, MediaPanel, TOOLS, TextPanel, TransitionsPanel, type Tool } from "./panels";
 import { spans, TimelineView } from "./timeline-view";
 import { useTimelinePlayer } from "./use-player";
 
-export interface EditorWorkspaceHrefs { list: string; export: string; upload?: string; translate?: string }
+export interface EditorWorkspaceHrefs { list: string; upload?: string; translate?: string; schedule?: string }
 /** Dev previews: start in a board state without a server. */
-export interface WorkspacePreview { tool?: Tool; unsaved?: boolean; offline?: boolean }
+export interface WorkspacePreview { tool?: Tool; unsaved?: boolean; offline?: boolean; exportDialog?: boolean; exportRender?: EditorExportView; exportBalance?: number }
 
 const same = (a: Timeline, b: Timeline) => JSON.stringify(a) === JSON.stringify(b);
 const DRAFT = (id: string) => `nelio.editor.draft.${id}`;
@@ -33,7 +35,7 @@ function savedAgo(iso: string, now: number): string {
 
 const TEXT_POS: Record<string, string> = {
   title: "inset-x-4 top-[14%] text-center font-display text-[22px] font-extrabold leading-tight",
-  lower_third: "left-4 right-10 bottom-[24%] rounded-lg bg-[rgba(11,11,20,0.58)] px-2.5 py-1.5 text-[14px] font-bold",
+  lower_third: "left-4 right-10 bottom-[32%] rounded-lg bg-[rgba(11,11,20,0.58)] px-2.5 py-1.5 text-[14px] font-bold",
   sticker: "left-1/2 top-[26%] -translate-x-1/2 -rotate-6 rounded-lg border-2 border-outline bg-pink px-2.5 py-1 font-display text-[15px] font-extrabold text-outline",
   body: "inset-x-5 top-[58%] text-center text-[15px] font-semibold",
 };
@@ -61,6 +63,12 @@ export function EditorWorkspace({ slug, d, hrefs, preview }: { slug?: string; d:
   const [adding, setAdding] = useState<string | null>(null);
   const [versionsOpen, setVersionsOpen] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(Boolean(preview?.exportDialog));
+  const [exportSettings, setExportSettings] = useState<ExportSettings>({ format: d.project.timeline.format, resolution: "1080p", burnCaptions: true });
+  const [exportCheck, setExportCheck] = useState<{ estimate: number | null; block: string | null }>({ estimate: preview ? editorExportEstimate(duration(d.project.timeline)) : null, block: null });
+  const [exportBusy, setExportBusy] = useState(false);
+  const [render, setRender] = useState<EditorExportView | null>(preview?.exportRender ?? d.exportRender);
+  const [failedOpen, setFailedOpen] = useState(preview?.exportRender?.status === "failed");
   const [now, setNow] = useState(() => Date.parse(d.project.savedAt) + 120_000);
   const editedOffline = useRef(false);
 
@@ -284,13 +292,46 @@ export function EditorWorkspace({ slug, d, hrefs, preview }: { slug?: string; d:
     change(r.timeline);
     setVersionsOpen(false);
   };
-  const goExport = async () => {
+  // ------------------------------------------------------------- export (ED-03)
+  const openExport = async () => {
+    setFailedOpen(false);
+    setExportSettings((s) => ({ ...s, format: t.format }));
+    setExportOpen(true);
+    if (!slug) return;
+    setExportCheck({ estimate: null, block: null });
+    const r = await exportCheckAction(slug, d.project.id);
+    setExportCheck(r.ok ? { estimate: dirty ? editorExportEstimate(duration(t)) : r.estimate, block: r.block } : { estimate: null, block: r.error });
+  };
+  const runExport = async () => {
+    if (!slug) {
+      setExportOpen(false);
+      setRender({ id: "preview", status: "rendering", resolution: exportSettings.resolution, format: exportSettings.format, estimatedCredits: exportCheck.estimate ?? 0, actualCredits: 0, progress: 40, reason: null, createdAt: new Date().toISOString(), finishedAt: null, downloadUrl: null });
+      return;
+    }
+    setExportBusy(true);
+    setError(null);
+    let version = saved.version;
     if (dirty && !readOnly) {
       const v = await save("Saved for export");
-      if (v === null) return;
+      if (v === null) return setExportBusy(false);
+      version = v;
     }
-    router.push(hrefs.export);
+    const r = await startExportAction(slug, d.project.id, version, exportSettings);
+    setExportBusy(false);
+    if (!r.ok) return setExportCheck((c) => ({ ...c, block: r.error }));
+    setExportOpen(false);
+    setRender(r.render);
   };
+  useEffect(() => {
+    if (!slug || !render || (render.status !== "queued" && render.status !== "rendering")) return;
+    const id = setTimeout(async () => {
+      const r = await exportStatusAction(slug, render.id);
+      if (!r.ok) return setRender(null);
+      setRender(r.render);
+      if (r.render.status === "failed") setFailedOpen(true);
+    }, 3000);
+    return () => clearTimeout(id);
+  }, [slug, render]);
 
   // ------------------------------------------------------------- the preview frame
   const total = duration(shown);
@@ -402,7 +443,7 @@ export function EditorWorkspace({ slug, d, hrefs, preview }: { slug?: string; d:
         <div className="flex flex-wrap gap-2.5">
           <Button variant="secondary" icon="clock" onClick={() => setVersionsOpen(true)}>Versions</Button>
           <Button variant="secondary" icon="msg" onClick={() => setCommentsOpen(true)}>Comments</Button>
-          <Button variant="primary" icon="download" onClick={() => void goExport()} disabled={empty || !online}>Export</Button>
+          <Button variant="primary" icon="download" onClick={() => void openExport()} disabled={empty || !online}>Export</Button>
         </div>
       </header>
 
@@ -470,6 +511,13 @@ export function EditorWorkspace({ slug, d, hrefs, preview }: { slug?: string; d:
         <p className="m-0 text-[13px] text-muted">Restoring puts that version on the timeline as unsaved edits; save to keep it as a new version.</p>
         <Button variant="ghost" onClick={() => setVersionsOpen(false)}>Close</Button>
       </ResponsiveDialog>
+
+      <ExportDialog
+        open={exportOpen} onOpenChange={setExportOpen} name={crumb} length={editorClock(duration(t))} settings={exportSettings} setSettings={setExportSettings}
+        estimate={exportCheck.estimate} balance={preview?.exportBalance ?? null} block={exportCheck.block} unsaved={dirty && !readOnly} busy={exportBusy} onExport={() => void runExport()}
+      />
+      <ExportFailedDialog open={failedOpen} onOpenChange={(v) => { setFailedOpen(v); if (!v) setRender(null); }} r={render} onRetry={() => void openExport()} />
+      {render && (render.status === "queued" || render.status === "rendering" || render.status === "ready") ? <ExportNotice r={render} name={crumb} onClose={() => setRender(null)} scheduleHref={hrefs.schedule} /> : null}
 
       <ResponsiveDialog open={commentsOpen} onOpenChange={setCommentsOpen} title="Comments" maxWidth={440}>
         <p className="m-0 text-sm text-muted">Comments on an edit arrive with reviews and approvals. Until then, export a draft and share it for feedback.</p>

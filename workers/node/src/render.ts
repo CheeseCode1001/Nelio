@@ -13,7 +13,7 @@ import { RetryableStepError, type StepHandler } from "./step-types";
 const require = createRequire(import.meta.url);
 // The bundled file is a single ExtraBold face, so captions use its full family name and no synthetic bold.
 export const CAPTION_FONT = "Plus Jakarta Sans ExtraBold";
-function captionFontFile(): string {
+export function captionFontFile(): string {
   return require.resolve("@expo-google-fonts/plus-jakarta-sans/800ExtraBold/PlusJakartaSans_800ExtraBold.ttf");
 }
 

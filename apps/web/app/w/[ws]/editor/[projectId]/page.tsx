@@ -26,7 +26,7 @@ export default async function EditorProjectRoute({ params }: { params: Promise<{
       key={`${d.project.id}:${d.project.version}`}
       slug={workspace.slug}
       d={d}
-      hrefs={{ list, export: `${list}/${d.project.id}/export`, upload: isBuilt(screen("CL-01")) ? href("CL-01") : undefined }}
+      hrefs={{ list, upload: isBuilt(screen("CL-01")) ? href("CL-01") : undefined }}
     />
   );
 }

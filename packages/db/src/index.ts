@@ -8,3 +8,4 @@ export * from "./storage";
 export * from "./licensing";
 export * from "./editor";
 export * from "./editor-edits";
+export * from "./editor-export";

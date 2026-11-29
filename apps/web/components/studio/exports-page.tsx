@@ -78,8 +78,11 @@ function Actions({ r, slug, editor, onError }: { r: ExportRow; slug?: string; ed
       ? <ButtonLink variant="ghost" size="sm" icon="download" className={ON_DARK} href={r.downloadUrl} download>Download</ButtonLink>
       : <Button variant="ghost" size="sm" icon="download" className={ON_DARK} disabled>Download</Button>;
     if (!editor) return download;
+    if (r.editorProjectId) return <span className="flex flex-wrap gap-1">{download}<ButtonLink variant="ghost" size="sm" icon="file" className={ON_DARK} href={`${editor}/${r.editorProjectId}`}>Open in Editor</ButtonLink></span>;
     return <span className="flex flex-wrap gap-1">{download}<NewProjectButton slug={slug} base={editor} source={{ kind: "export", renderId: r.id }} variant="ghost" size="sm" icon="file" className={ON_DARK}>Open in Editor</NewProjectButton></span>;
   }
+  // A failed Editor export is fixed and exported again from its project (ED-03 "Fix and retry").
+  if (r.editorProjectId) return editor ? <ButtonLink variant="ghost" size="sm" icon="refresh" className={ON_DARK} href={`${editor}/${r.editorProjectId}`}>Fix and retry</ButtonLink> : null;
   return <Button variant="ghost" size="sm" icon="refresh" className={ON_DARK} onClick={() => run(retryRenderAction)} loading={pending}>Retry</Button>;
 }
 

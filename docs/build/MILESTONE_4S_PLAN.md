@@ -43,7 +43,7 @@ Scope from Master Prompt 2 §"Implementation sequence" 4S and `DESIGN_TRACEABILI
 - "New project" starts a blank 9:16 edit and opens it. "Open in Editor" starts one from a video or saved clip (CL-03 header) or a finished export (CL-05). The main canvas doesn't draw these buttons; they follow the Studio plan and only show while the Editor is switched on.
 - ED-01 Empty leaves out "record with Transform" until Transform is built (Milestone 10).
 - "Shared with me" stays empty with an honest note until teammate sharing arrives with approvals (Milestone 7).
-- ED-02 (a project) and ED-04 (Templates) are development stand-ins (T-5) until slices 3 and 4.
+- ED-02 (a project) and ED-04 (Templates) were development stand-ins (T-5) until slices 3 and 4.
 
 **D-4S-7: ED-02 Editor workspace (slice 3).**
 - Every save is a numbered version (`editor_revisions`). A save made on an older version is refused as a conflict ("Saved somewhere else", with Refresh); the edits stay on the device. Unsaved edits are also kept on the device, so a closed tab or a lost connection doesn't lose them; offline edits sync by themselves when the connection is back. Ctrl/Cmd+S saves.
@@ -52,3 +52,12 @@ Scope from Master Prompt 2 §"Implementation sequence" 4S and `DESIGN_TRACEABILI
 - ED-02 Empty says "Add a clip from your videos." instead of "Add a clip, a recording or a Generate result.", because recording and Generate aren't built yet. The empty state opens the Media panel.
 - Overlay clips preview as the video's poster in the picture-in-picture box; the export (slice 4) renders the real picture. Board icons missing from the set (captions, layers, mic, split, undo) were added to the generator's icon list.
 - Run kind `edit` needed the `agent_runs_kind_check` constraint widened (migration `20261129090000_editor_ai_runs`).
+
+**D-4S-8: ED-03 Export and ED-04 Templates (slice 4).**
+- Export is a dialog over the workspace (bottom sheet on phones), as the boards draw it. Rendering and Export ready are a notice in the corner (above the tab bar on phones) while you keep editing; Failed, refunded is a dialog whose "Fix and retry" reopens Export. The former ED-03 stand-in route is gone.
+- The export renders the saved version through the shared render queue (`render_edit` step): cuts, constant speed, picture adjustments, a fade through black between clips, picture in picture, voice and music with volume and fades, track mutes, Enhance voice (noise reduction and loudness levelling), and the hook, captions (the four styles, highlight keywords, karaoke timing, edited lines) and text burned in with the bundled font. Unsaved edits are saved as a version first. The estimate uses the Clipping Studio render rate by length; credits are settled when it finishes and refunded if it fails.
+- Exports stop with the reason when storage is full (D-4S-5), the trial's two exports are used, a source video is missing or a licence no longer allows it.
+- Quality offers 720p and 1080p; 4K stays "coming soon" (D-4S-1). "After this" (the balance after the export) is left out until the wallet exists (Milestone 8), as on CL-03. "Add content credentials" is shown off and disabled: nothing in the Editor changes a face or voice yet; it arrives with Transform and Voice Lab. Schedule on "Export ready" shows "soon" until publishing (Milestone 6).
+- Dissolve joins Slide and Wipe as "soon"; Fade is labelled "Fade through black", which is what the export renders.
+- CL-05 Exports lists Editor exports too (source "Editor"); their "Open in Editor" opens the project, and a failed one offers "Fix and retry" in the project.
+- Templates are saved layouts: format, caption style, hook, titles, lower third or sticker text in the brand kit's first colour, and for some, keeping the first 30 seconds or cutting pauses. Picking one asks which video to place in it (or none). Card subtitles say what each really does, so three differ from the board: "Fast cuts on the beat" is "30 seconds, step titles", "Split screen reveal" is "Before and after titles", "Two speakers, waveform" is "Square, clean captions, name card", and "Zoom, flash, logo end card" is "Big title, end card". Beat sync, split screen, waveforms and zoom effects aren't built.

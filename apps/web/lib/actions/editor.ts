@@ -1,10 +1,10 @@
 "use server";
 
 import {
-  acceptAiEdit, aiEditView, createEditorProject, db, findWorkspaceFor, getAiEdit, saveEditorTimeline, startAiEdit, undoAiEdit,
-  type AiEditView, type WorkspaceSummary,
+  acceptAiEdit, aiEditView, createEditorProject, db, editorExportBlock, editorRenderView, findWorkspaceFor, getAiEdit, isStorageConfigured, saveEditorTimeline, signedGetUrl,
+  startAiEdit, startEditorRender, undoAiEdit, type AiEditView, type EditorRenderView, type WorkspaceSummary,
 } from "@nelio/db";
-import { EDITOR_FORMATS, can, isAiEditAction, parseTimeline, type EditorFormat, type Timeline } from "@nelio/domain";
+import { EDITOR_FORMATS, can, duration, editorExportEstimate, isAiEditAction, isExportResolution, parseTimeline, type EditorFormat, type ExportSettings, type Timeline } from "@nelio/domain";
 import { baseTimeline, editorAsset, type EditorAsset } from "../editor-workspace";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -12,13 +12,13 @@ import { getSession, type Session } from "../auth";
 
 type Fail = { ok: false; error: string; conflict?: boolean };
 
-async function authorize(slug: string): Promise<{ session: Session; ws: WorkspaceSummary } | Fail> {
+async function authorize(slug: string, permission: "content.edit" | "content.render" = "content.edit"): Promise<{ session: Session; ws: WorkspaceSummary } | Fail> {
   const session = await getSession();
   if (!session || session.user.needsMfa) return { ok: false, error: "Please sign in again." };
   const ws = await findWorkspaceFor(db(), session.actor, slug);
   if (!ws) return { ok: false, error: "You don’t have permission to do that here." };
-  const d = can(session.actor, "content.edit", ws);
-  if (!d.allowed || d.access === "R" || d.access === "V") return { ok: false, error: "You don’t have permission to edit here." };
+  const d = can(session.actor, permission, ws);
+  if (!d.allowed || d.access === "R" || d.access === "V") return { ok: false, error: permission === "content.render" ? "You don’t have permission to export here." : "You don’t have permission to edit here." };
   return { session, ws };
 }
 
@@ -28,6 +28,7 @@ const sourceSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("asset"), assetId: z.string().uuid() }),
   z.object({ kind: z.literal("clip"), projectId: z.string().uuid() }),
   z.object({ kind: z.literal("export"), renderId: z.string().uuid() }),
+  z.object({ kind: z.literal("template"), template: z.string().min(1).max(40), assetId: z.string().uuid().nullable() }),
 ]);
 export type EditorSource = z.input<typeof sourceSchema>;
 
@@ -132,4 +133,56 @@ export async function undoAiEditAction(slug: string, editId: string): Promise<{ 
   if ("ok" in a) return a;
   if (!uuid.safeParse(editId).success) return { ok: false, error: "This preview isn’t available any more." };
   return undoAiEdit(db(), { workspaceId: a.ws.workspaceId, editId });
+}
+
+// ------------------------------------------------------------------ ED-03 Export
+
+/** Opening the Export dialog: the estimate for the saved version and anything that would stop the export. */
+export async function exportCheckAction(slug: string, projectId: string): Promise<{ ok: true; estimate: number; block: string | null } | Fail> {
+  const a = await authorize(slug, "content.render");
+  if ("ok" in a) return a;
+  if (!uuid.safeParse(projectId).success) return { ok: false, error: "This project was deleted." };
+  const p = await db().editorProject.findFirst({ where: { id: projectId, workspaceId: a.ws.workspaceId, deletedAt: null }, select: { timeline: true } });
+  const t = p ? parseTimeline(p.timeline) : null;
+  if (!t?.ok) return { ok: false, error: "This project was deleted." };
+  const block = await editorExportBlock(db(), { orgId: a.ws.orgId, workspaceId: a.ws.workspaceId, projectId });
+  return { ok: true, estimate: editorExportEstimate(duration(t.timeline)), block: block?.error ?? null };
+}
+
+const settingsSchema = z.object({ format: formatSchema, resolution: z.string().refine(isExportResolution), burnCaptions: z.boolean() });
+
+export interface EditorExportView extends EditorRenderView { downloadUrl: string | null }
+
+async function exportView(workspaceId: string, renderId: string, name: string): Promise<EditorExportView | null> {
+  const v = await editorRenderView(db(), workspaceId, { id: renderId });
+  if (!v) return null;
+  const r = v.status === "ready" ? await db().render.findUnique({ where: { id: renderId }, select: { storageKey: true } }) : null;
+  const file = `${name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "_").slice(0, 60) || "edit"}_${v.resolution}.mp4`;
+  return { ...v, downloadUrl: r?.storageKey && isStorageConfigured() ? await signedGetUrl(r.storageKey, { expiresIn: 3600, downloadName: file }).catch(() => null) : null };
+}
+
+/** Export: queues the saved version through the render queue (the editor saves unsaved edits first). */
+export async function startExportAction(slug: string, projectId: string, baseVersion: number, settings: ExportSettings): Promise<{ ok: true; render: EditorExportView } | Fail> {
+  const a = await authorize(slug, "content.render");
+  if ("ok" in a) return a;
+  const parsed = settingsSchema.safeParse(settings);
+  if (!uuid.safeParse(projectId).success || !parsed.success) return { ok: false, error: "Check the export settings and try again." };
+  const block = await editorExportBlock(db(), { orgId: a.ws.orgId, workspaceId: a.ws.workspaceId, projectId });
+  if (block) return block;
+  const r = await db().$transaction((tx) => startEditorRender(tx, { projectId, userId: a.session.user.id, userName: a.session.user.fullName, baseVersion, settings: parsed.data as ExportSettings }), { timeout: Number(process.env.NELIO_TX_TIMEOUT_MS ?? 20000) });
+  if (!r.ok) return r;
+  revalidatePath(`/w/${slug}/exports`);
+  const p = await db().editorProject.findUniqueOrThrow({ where: { id: projectId }, select: { name: true } });
+  const view = await exportView(a.ws.workspaceId, r.renderId, p.name);
+  return view ? { ok: true, render: view } : { ok: false, error: "The export couldn’t be queued." };
+}
+
+/** Polled while an export renders. */
+export async function exportStatusAction(slug: string, renderId: string): Promise<{ ok: true; render: EditorExportView } | Fail> {
+  const a = await authorize(slug);
+  if ("ok" in a) return a;
+  if (!uuid.safeParse(renderId).success) return { ok: false, error: "This export isn’t available any more." };
+  const r = await db().render.findFirst({ where: { id: renderId, workspaceId: a.ws.workspaceId }, select: { editorProject: { select: { name: true } } } });
+  const view = r?.editorProject ? await exportView(a.ws.workspaceId, renderId, r.editorProject.name) : null;
+  return view ? { ok: true, render: view } : { ok: false, error: "This export isn’t available any more." };
 }

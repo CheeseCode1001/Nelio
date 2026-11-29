@@ -1,6 +1,6 @@
 import "server-only";
 import { db, isStorageConfigured, signedGetUrl, storageKeys } from "@nelio/db";
-import { PLANS, buildVariants, clampCaptionSize, isCaptionStyle, isClipFormat, type ClipSnapshot, type PlanId, type Variant } from "@nelio/domain";
+import { PLANS, buildVariants, clampCaptionSize, duration, isCaptionStyle, isClipFormat, parseTimeline, type ClipSnapshot, type PlanId, type Variant } from "@nelio/domain";
 import type { IconName, Tone } from "@nelio/ui";
 import { hasClipProject } from "@/lib/renders";
 
@@ -18,6 +18,8 @@ export interface ExportRow {
   /** Clip card (refresh of 20 Nov 2026): length ("0:42") and the source video it was cut from. */
   duration?: string;
   source?: string;
+  /** Set for Editor exports: "Open in Editor" opens that project instead of starting a new one. */
+  editorProjectId?: string;
 }
 export interface ExportsData { rows: ExportRow[]; trial: { used: number; cap: number } | null }
 
@@ -39,7 +41,10 @@ export async function loadExports(workspaceId: string, orgId: string): Promise<E
       where: { workspaceId },
       orderBy: { createdAt: "desc" },
       take: 100,
-      include: { project: { select: { name: true, assetId: true, startMs: true, endMs: true, asset: { select: { filename: true } } } } },
+      include: {
+        project: { select: { name: true, assetId: true, startMs: true, endMs: true, asset: { select: { filename: true } } } },
+        editorProject: { select: { id: true, name: true, coverAssetId: true, revisions: { select: { number: true, timeline: true } } } },
+      },
     }),
     client.organization.findUniqueOrThrow({ where: { id: orgId }, select: { plan: true } }),
     client.render.count({ where: { orgId, status: { notIn: ["failed", "canceled"] } } }),
@@ -49,7 +54,32 @@ export async function loadExports(workspaceId: string, orgId: string): Promise<E
   const storage = isStorageConfigured();
 
   const rows: ExportRow[] = [];
-  for (const r of renders.filter(hasClipProject)) {
+  for (const r of renders) {
+    // Editor exports (D-4S-3): the project's name, the length of the exported version, "Editor" as the source.
+    if (!hasClipProject(r)) {
+      const ep = r.editorProject;
+      if (!ep) continue;
+      const status = r.status as ExportRow["status"];
+      const rev = ep.revisions.find((x) => x.number === r.revision);
+      const t = rev ? parseTimeline(rev.timeline) : null;
+      const secs = t?.ok ? Math.round(duration(t.timeline) / 1000) : 0;
+      const pct = status === "rendering" ? Number(/(\d+)%/.exec(steps.find((s) => s.runId === r.runId)?.detail ?? "")?.[1] ?? 0) : null;
+      rows.push({
+        id: r.id,
+        title: `“${ep.name}”`,
+        format: `${r.format} · ${r.resolution}`,
+        duration: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`,
+        source: "Editor",
+        status,
+        chip: CHIP[status],
+        progress: pct,
+        credits: `${r.estimatedCredits} → ${status === "ready" || status === "failed" || status === "canceled" ? r.actualCredits : "—"}`,
+        posterUrl: storage && ep.coverAssetId ? await signedGetUrl(storageKeys.poster(workspaceId, ep.coverAssetId), { expiresIn: 3600 }).catch(() => null) : null,
+        downloadUrl: storage && status === "ready" && r.storageKey ? await signedGetUrl(r.storageKey, { expiresIn: 3600, downloadName: `${safeName(ep.name)}_${r.resolution}.mp4` }).catch(() => null) : null,
+        editorProjectId: ep.id,
+      });
+      continue;
+    }
     const status = r.status as ExportRow["status"];
     const settings = r.settings as { format?: string; startMs?: number; endMs?: number } | null;
     const secs = Math.max(0, Math.round(((settings?.endMs ?? r.project.endMs) - (settings?.startMs ?? r.project.startMs)) / 1000));

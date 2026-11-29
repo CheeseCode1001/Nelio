@@ -2,6 +2,7 @@ import { db, enqueue, notify, recordActivity, refreshNextRun, TOPICS, weekCommit
 import { canReserve, committedCredits, settle, weekStartFor } from "@nelio/domain";
 
 import { EDITOR_HANDLERS } from "./editor";
+import { EDITOR_RENDER_HANDLERS } from "./editor-render";
 import { MEDIA_HANDLERS } from "./media";
 import { RENDER_HANDLERS } from "./render";
 import { RetryableStepError, type StepHandler, type StepOutcome } from "./step-types";
@@ -9,7 +10,7 @@ import { RetryableStepError, type StepHandler, type StepOutcome } from "./step-t
 export { RetryableStepError, type StepContext, type StepHandler, type StepOutcome } from "./step-types";
 
 /** Real handlers from Milestone 4 on: the media pipeline (see media.ts). */
-export const DEFAULT_HANDLERS: Record<string, StepHandler> = { ...MEDIA_HANDLERS, ...RENDER_HANDLERS, ...EDITOR_HANDLERS };
+export const DEFAULT_HANDLERS: Record<string, StepHandler> = { ...MEDIA_HANDLERS, ...RENDER_HANDLERS, ...EDITOR_HANDLERS, ...EDITOR_RENDER_HANDLERS };
 
 const STEP_TIMEOUT_MS = 30 * 60 * 1000;
 const backoffMs = (attempt: number) => Math.min(30_000 * 2 ** (attempt - 1), 15 * 60_000);

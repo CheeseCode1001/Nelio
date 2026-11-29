@@ -1,5 +1,6 @@
 import "server-only";
-import { aiEditView, currentAiEdit, db, isStorageConfigured, signedGetUrl, storageKeys, transcriptsFor, type AiEditView } from "@nelio/db";
+import { aiEditView, currentAiEdit, db, editorRenderView, isStorageConfigured, signedGetUrl, storageKeys, transcriptsFor, type AiEditView } from "@nelio/db";
+import type { EditorExportView } from "@/lib/actions/editor";
 import { aiEditEstimate, assetIds, duration, parseTimeline, type Timeline, type Word } from "@nelio/domain";
 
 /** A video the timeline can use: its signed URLs and transcript ([startMs, endMs, word]). */
@@ -29,6 +30,8 @@ export interface EditorWorkspaceData {
   colours: string[];
   canEdit: boolean;
   timezone: string;
+  /** The latest export when it is still running or finished in the last 15 minutes (ED-03 notice). */
+  exportRender: EditorExportView | null;
 }
 
 const titleOf = (filename: string) => filename.replace(/\.[^.]+$/, "");
@@ -102,5 +105,17 @@ export async function loadEditorWorkspace(workspaceId: string, projectId: string
     colours: colours.length ? colours : ["#FFFFFF", "#FFD43B", "#B6F24A", "#FF7CCB"],
     canEdit,
     timezone: ws.timezone,
+    exportRender: await latestExport(workspaceId, p.id, p.name),
   };
+}
+
+/** The project's latest export, if it is running or finished in the last 15 minutes. */
+async function latestExport(workspaceId: string, projectId: string, name: string): Promise<EditorExportView | null> {
+  const v = await editorRenderView(db(), workspaceId, { projectId });
+  if (!v) return null;
+  const recent = v.finishedAt && Date.now() - Date.parse(v.finishedAt) < 15 * 60_000;
+  if (v.status !== "queued" && v.status !== "rendering" && !(recent && v.status === "ready")) return null;
+  const r = v.status === "ready" ? await db().render.findUnique({ where: { id: v.id }, select: { storageKey: true } }) : null;
+  const file = `${name.replace(/[^A-Za-z0-9_ -]+/g, "").trim().replace(/ +/g, "_").slice(0, 60) || "edit"}_${v.resolution}.mp4`;
+  return { ...v, downloadUrl: r?.storageKey && isStorageConfigured() ? await signedGetUrl(r.storageKey, { expiresIn: 3600, downloadName: file }).catch(() => null) : null };
 }

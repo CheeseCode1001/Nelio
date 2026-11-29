@@ -61,6 +61,7 @@ export const WORKSPACE_SAMPLE: EditorWorkspaceData = {
   colours: ["#FFD43B", "#FFFFFF", "#B6F24A", "#FF7CCB"],
   canEdit: true,
   timezone: "Africa/Lagos",
+  exportRender: null,
 };
 
 const base = (p: Partial<AiEditView>): AiEditView => ({ id: "preview", action: "ask", prompt: "Make it 30 seconds and punchier", status: "running", baseVersion: 4, summary: null, change: null, steps: [], proposed: null, estimatedCredits: 1, actualCredits: 0, ...p });
