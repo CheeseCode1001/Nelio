@@ -390,6 +390,44 @@ The owner added these after approval. Canvas boards: **Brand** and **Delight** o
 - Reference board: Foundations › `FormControls` shows every state (default, placeholder, focus, error, hint, password, textarea, select closed/open/placeholder, multi-select closed/open/empty).
 - Not covered by this rule: search bars, the Nelio AI prompt box, the command palette and the 6-digit code inputs keep their own designs.
 
+### 6.15 Image-led, dark-first look (informed by Higgsfield, 28 Nov 2026)
+
+The owner asked for a more professional, image-rich feel, modelled on how Higgsfield presents its product, while keeping every Nelio component. What changed and how to build it:
+
+- **Dark first.** `#0D0E10` page, surfaces `#16171A / #1D1F23 / #272A2F`, border `#2B2E34`. Photos and video carry the colour; blue stays the action colour.
+- **Photo heroes.** Public pages open on a full-bleed photo with a flat translucent scrim `rgba(13,14,16,.58)` (`PhotoBand`), or a 2×2 photo collage with one of our illustrations pinned on it (`PhotoCollage`). Never a gradient scrim.
+- **Featured strip** under the home hero: six compact tiles (icon chip, playful badge, title, one line), like Higgsfield's model/feature strip (`FeatureStrip`).
+- **Media cards everywhere content exists:** tool tiles, persona cards (tall photo, text on a blur panel), feature cards with a photo header (`ImgCard`), and a community-style project grid with filter pills ("Made with Nelio", `ProjectCard` + `PillFilters`). Text over photos always sits on a flat `rgba(11,11,20,.58)` + blur panel.
+- **Footer directory:** a Studio column (Clipping Studio, Editor, Generate, Transform, Voice Lab, Translate) ahead of Product, Use cases, Company, Legal.
+- **Kept as-is (do not restyle):** logo and mascot, type (Plus Jakarta Sans + Inter), buttons, illustrations, skeleton loaders, card family A–H, toasts, form controls. **Tags and badges stay playful** (sticker style, slight tilt, hard outline).
+- The "Made with Nelio" gallery is sample content and says so. Show real creator projects only after creators opt in.
+- Images: Unsplash photos served from canvas assets. In production use our own licensed media or opted-in creator content, never hotlinks.
+
+### 6.16 Public site: bento heroes and lime footer (owner references, 29 Nov 2026)
+
+- **Home hero** (owner reference, 29 Nov): centred and showcase-style. It stacks the lime app mark (ink mascot), the headline over two lines with the lime highlight, the subline, the upload bar and a "no card needed" note. Below sits a row of five phones showing shorts. The middle phone is largest; the others step down and the outer two run off the screen edges. Mobile shows three phones.
+- **Bento hero** (`BentoHero`) on Product, Use cases, Pricing and Licensing: one rounded container (`surface-1`, radius 38) holding a near-black text tile (`#0B0B14`, radius 30, lime loop stroke in the corner) and a large rounded photo tile with a small floating card (avatar, two lines, playful tag) or one of our illustrations pinned on it. On mobile the photo tile stacks under the text tile.
+- **Stats band** (`StatRow`) under the Home hero. Facts only (30+ languages, 1 → 7, 3-day trial, pay in naira). Never invented user counts or revenue.
+- **Overlap cards** (`OverlapCards`): a photo band with three cards rising over its bottom edge, each with an icon chip, title, line and a pill button. On mobile the cards scroll sideways.
+- **Footer** (`PublicFooter`): a flat lime panel (`#B6F24A`, radius 40, ink text) inside the dark page, containing:
+  - the headline "Short-form that grows your brand." and contact;
+  - outlined pill links (Navigation, Studio, Legal);
+  - "Follow us" social circles;
+  - a white "Product updates" card (email field, Subscribe pill and a round pink arrow);
+  - a blue loop stroke (desktop only);
+  - the large ink mascot and wordmark lockup;
+  - an uppercase legal line.
+
+  Mobile stacks these, with the pills wrapping.
+- The newsletter form is not wired to a provider yet. Ship it behind a flag and show the honest state until it is.
+- **404 (SY-03)**:
+  - a huge "4 0 4" in `surface-3`, with the white animated mascot standing in front of the 0 on a flat shadow and a playful "Error 404" tag;
+  - flat cloud shapes along the bottom edge, merging into a `surface-1` panel;
+  - "Oops, I think we’re lost", then "Back to home" (outlined pill with a back arrow) and "Go to Command Center";
+  - "Log in" top right.
+
+  On mobile it's the same layout, scaled down. The same page also appears on the Public site canvas page as M-09.
+
 ## 7. Layout and responsive behaviour
 
 - **Breakpoints:**
@@ -490,41 +528,3 @@ The owner added these after approval. Canvas boards: **Brand** and **Delight** o
 
    Then start Milestone 1. Build `packages/ui` from `tokens.json` and the Foundations page early, because every screen depends on it.
 5. Report per milestone exactly as Master Prompt 2 requires: commands, real test results, real vs mocked integrations, risks and demo steps.
-
-### 6.15 Image-led, dark-first look (informed by Higgsfield, 28 Nov 2026)
-
-The owner asked for a more professional, image-rich feel, modelled on how Higgsfield presents its product, while keeping every Nelio component. What changed and how to build it:
-
-- **Dark first.** `#0D0E10` page, surfaces `#16171A / #1D1F23 / #272A2F`, border `#2B2E34`. Photos and video carry the colour; blue stays the action colour.
-- **Photo heroes.** Public pages open on a full-bleed photo with a flat translucent scrim `rgba(13,14,16,.58)` (`PhotoBand`), or a 2×2 photo collage with one of our illustrations pinned on it (`PhotoCollage`). Never a gradient scrim.
-- **Featured strip** under the home hero: six compact tiles (icon chip, playful badge, title, one line), like Higgsfield's model/feature strip (`FeatureStrip`).
-- **Media cards everywhere content exists:** tool tiles, persona cards (tall photo, text on a blur panel), feature cards with a photo header (`ImgCard`), and a community-style project grid with filter pills ("Made with Nelio", `ProjectCard` + `PillFilters`). Text over photos always sits on a flat `rgba(11,11,20,.58)` + blur panel.
-- **Footer directory:** a Studio column (Clipping Studio, Editor, Generate, Transform, Voice Lab, Translate) ahead of Product, Use cases, Company, Legal.
-- **Kept as-is (do not restyle):** logo and mascot, type (Plus Jakarta Sans + Inter), buttons, illustrations, skeleton loaders, card family A–H, toasts, form controls. **Tags and badges stay playful** (sticker style, slight tilt, hard outline).
-- The "Made with Nelio" gallery is sample content and says so. Show real creator projects only after creators opt in.
-- Images: Unsplash photos served from canvas assets. In production use our own licensed media or opted-in creator content, never hotlinks.
-
-### 6.16 Public site: bento heroes and lime footer (owner references, 29 Nov 2026)
-
-- **Home hero** (owner reference, 29 Nov): centred and showcase-style. It stacks the lime app mark (ink mascot), the headline over two lines with the lime highlight, the subline, the upload bar and a "no card needed" note. Below sits a row of five phones showing shorts. The middle phone is largest; the others step down and the outer two run off the screen edges. Mobile shows three phones.
-- **Bento hero** (`BentoHero`) on Product, Use cases, Pricing and Licensing: one rounded container (`surface-1`, radius 38) holding a near-black text tile (`#0B0B14`, radius 30, lime loop stroke in the corner) and a large rounded photo tile with a small floating card (avatar, two lines, playful tag) or one of our illustrations pinned on it. On mobile the photo tile stacks under the text tile.
-- **Stats band** (`StatRow`) under the Home hero. Facts only (30+ languages, 1 → 7, 3-day trial, pay in naira). Never invented user counts or revenue.
-- **Overlap cards** (`OverlapCards`): a photo band with three cards rising over its bottom edge, each with an icon chip, title, line and a pill button. On mobile the cards scroll sideways.
-- **Footer** (`PublicFooter`): a flat lime panel (`#B6F24A`, radius 40, ink text) inside the dark page, containing:
-  - the headline "Short-form that grows your brand." and contact;
-  - outlined pill links (Navigation, Studio, Legal);
-  - "Follow us" social circles;
-  - a white "Product updates" card (email field, Subscribe pill and a round pink arrow);
-  - a blue loop stroke (desktop only);
-  - the large ink mascot and wordmark lockup;
-  - an uppercase legal line.
-
-  Mobile stacks these, with the pills wrapping.
-- The newsletter form is not wired to a provider yet. Ship it behind a flag and show the honest state until it is.
-- **404 (SY-03)**:
-  - a huge "4 0 4" in `surface-3`, with the white animated mascot standing in front of the 0 on a flat shadow and a playful "Error 404" tag;
-  - flat cloud shapes along the bottom edge, merging into a `surface-1` panel;
-  - "Oops, I think we’re lost", then "Back to home" (outlined pill with a back arrow) and "Go to Command Center";
-  - "Log in" top right.
-
-  On mobile it's the same layout, scaled down. The same page also appears on the Public site canvas page as M-09.
