@@ -6,3 +6,4 @@ export * from "./jobs";
 export { DbNull } from "./generated/internal/prismaNamespace";
 export * from "./storage";
 export * from "./licensing";
+export * from "./editor";

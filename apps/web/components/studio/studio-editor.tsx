@@ -7,10 +7,12 @@ import {
 import { Banner, Button, ButtonLink, Card, CardHead, Chip, GlassChip, Icon, KeyValues, PlayDisc, ResponsiveDialog, SelectField, ShortFrame, cn } from "@nelio/ui";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { NewProjectButton } from "@/components/editor/new-project-button";
 import { editWithWordsAction, saveVersionAction, startRenderAction } from "@/lib/actions/studio";
 import type { StudioData, StudioMoment } from "@/lib/studio";
 
-export interface StudioHrefs { library: string; variants: string }
+/** `editor`: ED-01, when the Editor is switched on; the header then offers "Open in Editor" (D-4S-6). */
+export interface StudioHrefs { library: string; variants: string; editor?: string }
 
 const SPEAKER_TONE = ["text-accent-text", "text-ai-text", "text-ok-text", "text-warn-text"];
 
@@ -28,7 +30,7 @@ function initialSnapshot(d: StudioData): ClipSnapshot {
 const same = (a: ClipSnapshot, b: ClipSnapshot) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Header: breadcrumb, title and the Versions / Variants / Render actions (CL-03). */
-export function StudioHeader({ d, hrefs, onVersions, onRender, renderDisabled, estimate }: { d: StudioData; hrefs: StudioHrefs; onVersions?: () => void; onRender?: () => void; renderDisabled?: boolean; estimate: number }) {
+export function StudioHeader({ d, hrefs, onVersions, onRender, renderDisabled, estimate, slug, projectId }: { d: StudioData; hrefs: StudioHrefs; onVersions?: () => void; onRender?: () => void; renderDisabled?: boolean; estimate: number; slug?: string; projectId?: string | null }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
@@ -41,6 +43,7 @@ export function StudioHeader({ d, hrefs, onVersions, onRender, renderDisabled, e
       <div className="flex flex-wrap gap-2.5">
         <Button variant="secondary" icon="clock" onClick={onVersions} disabled={!onVersions}>Versions</Button>
         <ButtonLink variant="secondary" icon="grid" href={hrefs.variants}>Variants</ButtonLink>
+        {hrefs.editor && d.asset.status === "ready" ? <NewProjectButton slug={slug} base={hrefs.editor} variant="secondary" icon="file" source={projectId ? { kind: "clip", projectId } : { kind: "asset", assetId: d.asset.id }}>Open in Editor</NewProjectButton> : null}
         <Button icon="film" onClick={onRender} disabled={renderDisabled || !onRender}>Render · ≈{estimate} cr</Button>
       </div>
     </header>
@@ -205,7 +208,7 @@ export function StudioEditor({ slug, d, hrefs, preview }: { slug?: string; d: St
 
   return (
     <div className="flex flex-col gap-5">
-      <StudioHeader d={d} hrefs={hrefs} estimate={estimate} onVersions={() => setVersionsOpen(true)} onRender={() => setEstimateOpen(true)} renderDisabled={Boolean(blocked) || queued} />
+      <StudioHeader d={d} hrefs={hrefs} slug={slug} projectId={projectId} estimate={estimate} onVersions={() => setVersionsOpen(true)} onRender={() => setEstimateOpen(true)} renderDisabled={Boolean(blocked) || queued} />
 
       {blocked ? <Banner tone="err" title={blocked.title} text={blocked.text} action={<ButtonLink href={hrefs.library} variant="secondary" size="sm">Pick another source</ButtonLink>} /> : null}
       {queued ? <Banner tone="blue" title="Render queued" text="About 3 minutes. You can leave this page; we’ll notify you." /> : null}

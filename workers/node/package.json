@@ -13,7 +13,8 @@
     "storage:cors": "node --env-file=../../apps/web/.env.local scripts/set-cors.mjs",
     "check:pipeline": "tsx --env-file=../../apps/web/.env.local scripts/pipeline-check.ts",
     "admin:channel": "tsx --env-file=../../apps/web/.env.local scripts/review-channel.ts",
-    "check:licensing": "tsx --env-file=../../apps/web/.env.local scripts/licensing-check.ts"
+    "check:licensing": "tsx --env-file=../../apps/web/.env.local scripts/licensing-check.ts",
+    "check:editor": "tsx --env-file=../../apps/web/.env.local scripts/editor-check.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.10.0",

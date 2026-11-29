@@ -34,7 +34,7 @@ export default async function StudioPreview({ searchParams }: { searchParams: Pr
       : state === "blocked"
         ? { ...SAMPLE, mode: "blocked", blocked: { title: "Can’t render: this video can’t be used", text: "The file couldn’t be read as a video. Upload it again or pick another source." } }
         : SAMPLE;
-  const hrefs = { library: "/dev/ui/media", variants: "#CL-04" };
+  const hrefs = { library: "/dev/ui/media", variants: "#CL-04", editor: "#ED-02" };
   return (
     <AppShell current={WS} workspaces={[WS]} account={{ fullName: "Ada Okafor", email: "ada@adastudio.ng", surfaces: ["operator"] }} role="CR" extras={SAMPLE_EXTRAS} showUnbuilt active="CL-01" preview>
       {state === "loading" ? <StudioLoading /> : <StudioPage key={state} d={d} hrefs={hrefs} preview={{ unsaved: state === "unsaved", estimate: state === "estimate", queued: state === "queued" }} />}

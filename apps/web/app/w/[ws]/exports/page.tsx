@@ -1,3 +1,4 @@
+import { studioToolEnabled } from "@nelio/config";
 import type { Metadata } from "next";
 import { ExportsPage } from "@/components/studio/exports-page";
 import { requireWorkspace } from "@/lib/auth";
@@ -12,5 +13,5 @@ export default async function ExportsRoute({ params }: { params: Promise<{ ws: s
   const { workspace } = await requireWorkspace(ws);
   const href = hrefForWorkspace(workspace);
   const d = await loadExports(workspace.workspaceId, workspace.orgId);
-  return <ExportsPage slug={workspace.slug} d={d} hrefs={{ studio: href("CL-01"), plans: href("BI-02") }} />;
+  return <ExportsPage slug={workspace.slug} d={d} hrefs={{ studio: href("CL-01"), plans: href("BI-02"), editor: studioToolEnabled("editor") ? href("ED-01") : undefined }} />;
 }

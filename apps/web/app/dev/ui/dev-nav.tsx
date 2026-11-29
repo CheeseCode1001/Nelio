@@ -30,6 +30,7 @@ const DEV_PAGES = [
   { href: "/dev/ui/usage", label: "LI-08 states" },
   { href: "/dev/ui/revocations", label: "LI-09 states" },
   { href: "/dev/ui/payouts", label: "LI-10 gated" },
+  { href: "/dev/ui/editor", label: "ED-01 states" },
 ];
 
 export function DevNav({ current }: { current: string }) {

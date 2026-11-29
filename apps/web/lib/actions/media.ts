@@ -9,6 +9,7 @@ import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSession, type Session } from "../auth";
+import { orgStorage } from "../storage-usage";
 
 type Fail = { ok: false; error: string; field?: string };
 
@@ -45,6 +46,10 @@ export async function startUploadAction(slug: string, input: StartUploadInput): 
   const v = parsed.data;
   const problem = checkUpload({ name: v.name, type: v.type, size: v.size, durationSec: v.durationSec });
   if (problem) return { ok: false, field: "file", error: problem.text };
+  const storage = await orgStorage(a.ws.orgId);
+  if (storage.capBytes !== null && storage.usedBytes + v.size > storage.capBytes) {
+    return { ok: false, field: "file", error: storage.level === "full" ? `Your storage is full (${storage.label}). Delete old uploads or upgrade for more space.` : `This file needs more space than you have left (${storage.label} used).` };
+  }
   const type = videoTypeFor(v.name, v.type)!;
   const ext = ACCEPTED_TYPES[type];
 

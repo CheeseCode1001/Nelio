@@ -406,3 +406,20 @@ export function aiEditEstimate(durationMs: number): number {
 
 export const editorProjectStatus = (p: { exported: boolean; translatedFrom?: string | null }): "Draft" | "Exported" | "Translated" =>
   p.translatedFrom ? "Translated" : p.exported ? "Exported" : "Draft";
+
+/** ED-01 card time, as the board writes it: "edited 2 min ago", "yesterday", "2 days ago", "last week", "12 Nov". */
+export function editedAgo(at: Date, now: Date, tz = "UTC"): string {
+  const s = Math.max(0, Math.round((now.getTime() - at.getTime()) / 1000));
+  if (s < 60) return "edited just now";
+  if (s < 3600) return `edited ${Math.floor(s / 60)} min ago`;
+  const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(d);
+  const days = Math.round((Date.parse(day(now)) - Date.parse(day(at))) / 86_400_000);
+  if (days <= 0) return `edited ${Math.floor(s / 3600)} h ago`;
+  if (days === 1) return "yesterday";
+  if (days < 7) return `${days} days ago`;
+  if (days < 14) return "last week";
+  return new Intl.DateTimeFormat("en-GB", { timeZone: tz, day: "numeric", month: "short" }).format(at);
+}
+
+/** Where a project came from, for the card when it has no export yet ("0:15 · Generate"). */
+export const EDITOR_ORIGIN_LABEL: Record<string, string> = { generate: "Generate", transform: "Transform", template: "Template", translation: "Translate" };

@@ -1,9 +1,10 @@
 import { ButtonLink, Chip, EmptyState, Illustration, Motion, PageHead, ShortFrame, Sk, cn, Ghost } from "@nelio/ui";
 import Link from "next/link";
 import { MEDIA_FILTERS, MEDIA_FILTER_LABEL, type MediaData, type MediaFilter } from "@/lib/media";
+import { StorageBanner } from "@/components/system/storage-banner";
 import { MEDIA_SAMPLE } from "./sample";
 
-export interface MediaHrefs { filter: (f: MediaFilter) => string; upload: string; licensing: string; mine?: string }
+export interface MediaHrefs { filter: (f: MediaFilter) => string; upload: string; licensing: string; mine?: string; storage?: string }
 
 function Header({ hrefs, licensed }: { hrefs: MediaHrefs; licensed: number }) {
   return (
@@ -42,6 +43,7 @@ export function MediaLibrary({ d, filter, hrefs }: { d: MediaData; filter: Media
     <Motion className="flex flex-col gap-5">
       <div data-enter="" className="flex flex-col gap-5">
         <Header hrefs={hrefs} licensed={d.licensed ?? 0} />
+        <StorageBanner storage={d.storage} near="Delete old uploads or upgrade for more space." full="New uploads are paused. Delete old uploads or upgrade for more space." manageHref={hrefs.storage} />
         <div className="flex flex-wrap items-center gap-3">
           <nav aria-label="Filter library" className="tab-scroll w-fit gap-0.5 self-start rounded-full border border-border bg-surface-1 p-1">
             {MEDIA_FILTERS.map((f) => (
@@ -51,7 +53,7 @@ export function MediaLibrary({ d, filter, hrefs }: { d: MediaData; filter: Media
             ))}
           </nav>
           <span className="grow" />
-          <span className="text-[12.5px] font-medium text-muted">Storage: {d.storageUsed} used</span>
+          <span className="text-[12.5px] font-medium text-muted">Storage: {d.storage.label}</span>
         </div>
       </div>
       <div data-enter="" className="flex flex-col gap-4">

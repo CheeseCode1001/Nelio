@@ -36,3 +36,11 @@ Scope from Master Prompt 2 §"Implementation sequence" 4S and `DESIGN_TRACEABILI
 **D-4S-2: milestone numbering in code.** The screen registry stores milestones as numbers and treats a screen as built when its number is at or below the current milestone. 4S and 5S run after Milestone 5, so they are `5.1` and `5.2` in `packages/config/src/screens.ts`. Hardening and release move from 9 and 10 to 11 and 12. Studio screens also carry a tool flag (`studioToolEnabled`).
 
 **D-4S-3: one render queue.** Editor exports are rows in `renders` with an `editor_project_id` (a render belongs to a clip project or an editor project, never both), so CL-05 Exports, credits, refunds, cancel and the licence gate work the same for both.
+
+**D-4S-5: storage allowance per plan (provisional).** The boards draw "Storage: 38 of 100 GB" and a "Storage full" state on ED-01 and CL-01, but no plan had a storage figure. Provisional allowances until the cost benchmark: Free and Trial 5 GB, Starter 50, Creator Pro 100, Business 250, Agency 1,000, Enterprise custom (`PLANS.storageGb`). Storage counts the organization's uploads that weren't deleted plus finished exports, across all its workspaces. From 90% both libraries warn ("Storage almost full"); at the allowance new uploads are refused, and Editor exports will be paused in slice 4. "Manage storage" opens Billing & usage once it exists (Milestone 8); until then the banner has no button. This also closes the Milestone 4 gap where CL-01 showed "X used" with no allowance and no Storage state.
+
+**D-4S-6: entry points and copy in slice 2.**
+- "New project" starts a blank 9:16 edit and opens it. "Open in Editor" starts one from a video or saved clip (CL-03 header) or a finished export (CL-05). The main canvas doesn't draw these buttons; they follow the Studio plan and only show while the Editor is switched on.
+- ED-01 Empty leaves out "record with Transform" until Transform is built (Milestone 10).
+- "Shared with me" stays empty with an honest note until teammate sharing arrives with approvals (Milestone 7).
+- ED-02 (a project) and ED-04 (Templates) are development stand-ins (T-5) until slices 3 and 4.

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addClip, captionLines, cleanupSummary, describeEdit, duration, emptyTimeline, fillerRanges, mainPositions, mediaClip, parseTimeline, removeSourceRanges,
   reorder, rippleDelete, silenceRanges, split, timelineFrom, timelineWords, trim, updateClip, video, type Timeline,
+  editedAgo,
 } from "./editor";
 import type { Word } from "./clips";
 
@@ -155,5 +156,19 @@ describe("describing an edit", () => {
     const t = timelineFrom(A, 0, 42_000, "9:16");
     const { timeline } = removeSourceRanges(t, A, [{ s: 10_000, e: 22_000 }]);
     expect(describeEdit(t, timeline)).toEqual({ from: "00:42", to: "00:30", cuts: 1 });
+  });
+});
+
+describe("editedAgo", () => {
+  const now = new Date("2026-11-28T12:00:00Z");
+  const ago = (ms: number) => editedAgo(new Date(now.getTime() - ms), now, "Africa/Lagos");
+  it("writes times as the ED-01 board does", () => {
+    expect(ago(20_000)).toBe("edited just now");
+    expect(ago(2 * 60_000)).toBe("edited 2 min ago");
+    expect(ago(3 * 3_600_000)).toBe("edited 3 h ago");
+    expect(ago(24 * 3_600_000)).toBe("yesterday");
+    expect(ago(2 * 86_400_000)).toBe("2 days ago");
+    expect(ago(8 * 86_400_000)).toBe("last week");
+    expect(ago(30 * 86_400_000)).toBe("29 Oct");
   });
 });
