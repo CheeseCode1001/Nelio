@@ -1153,7 +1153,7 @@ model EditorAiEdit {
   statusText       String?      @map("status_text")
   estimatedCredits Int          @default(0) @map("estimated_credits")
   actualCredits    Int          @default(0) @map("actual_credits")
-  runId            String?      @map("run_id") @db.Uuid
+  runId            String?      @unique @map("run_id") @db.Uuid
   createdById      String       @map("created_by_id") @db.Uuid
   createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)

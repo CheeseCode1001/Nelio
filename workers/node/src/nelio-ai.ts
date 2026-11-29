@@ -12,7 +12,7 @@ export class NelioAiUnavailable extends Error {}
 export class NelioAiDeclined extends Error {}
 
 let client: Anthropic | null = null;
-function ai(): Anthropic {
+export function ai(): Anthropic {
   if (!process.env.AI_API_KEY) throw new NelioAiUnavailable("Nelio AI isn’t set up for this deployment.");
   client ??= new Anthropic({ apiKey: process.env.AI_API_KEY, maxRetries: 3 });
   return client;

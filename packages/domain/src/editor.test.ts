@@ -155,7 +155,7 @@ describe("describing an edit", () => {
   it("reports the new length and the cuts", () => {
     const t = timelineFrom(A, 0, 42_000, "9:16");
     const { timeline } = removeSourceRanges(t, A, [{ s: 10_000, e: 22_000 }]);
-    expect(describeEdit(t, timeline)).toEqual({ from: "00:42", to: "00:30", cuts: 1 });
+    expect(describeEdit(t, timeline)).toEqual({ from: "0:42", to: "0:30", cuts: 1 });
   });
 });
 

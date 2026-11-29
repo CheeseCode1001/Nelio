@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { CLIP_FORMATS, formatStamp, type ClipFormat, type Word } from "./clips";
+import { CLIP_FORMATS, type ClipFormat, type Word } from "./clips";
+import { formatDuration } from "./media";
+
+/** Editor times as the boards write them: "0:42", "1:05:09". */
+export const editorClock = (ms: number): string => formatDuration(Math.max(0, Math.floor(ms / 1000)), "clock");
 
 /**
  * Nelio Studio Editor (ED-01 to ED-04): the project timeline and the pure edit operations on it.
@@ -96,6 +100,8 @@ export const timelineSchema = z.object({
   captions: captionsSchema,
   /** The hook line shown at the start (the canvas "Stop budgeting like this"). */
   hook: z.string().max(120).default(""),
+  /** Enhance voice (ED-02 Nelio AI): noise reduction and loudness levelling, applied when the video is exported. */
+  enhanceVoice: z.boolean().default(false),
 });
 
 export type MediaClip = z.infer<typeof mediaClipSchema>;
@@ -130,6 +136,7 @@ export function emptyTimeline(format: EditorFormat = "9:16"): Timeline {
     tracks: TRACK_KINDS.map((kind) => ({ id: kind, kind, muted: false, clips: [] })),
     captions: { enabled: true, style: "bold_pop", sizePct: 100, highlightKeywords: false, language: "en", overrides: {} },
     hook: "",
+    enhanceVoice: false,
   };
 }
 
@@ -391,12 +398,12 @@ export function captionLines(t: Timeline, words: Word[]): CaptionLine[] {
 
 // ------------------------------------------------------------------ describing changes and costs
 
-/** "Preview: 0:42 → 0:30 · 9 cuts" (ED-02 AI edit preview). */
+/** "Preview: 0:42 → 0:30" and the cut count (ED-02 AI edit preview). */
 export function describeEdit(before: Timeline, after: Timeline): { from: string; to: string; cuts: number } {
   const a = new Set(video(before).clips.map((c) => c.id));
   const added = video(after).clips.filter((c) => !a.has(c.id)).length;
   const removed = video(before).clips.length - video(after).clips.filter((c) => a.has(c.id)).length;
-  return { from: formatStamp(duration(before)), to: formatStamp(duration(after)), cuts: Math.max(added, removed, 0) };
+  return { from: editorClock(duration(before)), to: editorClock(duration(after)), cuts: Math.max(added, removed, 0) };
 }
 
 /** Credits for a Nelio AI edit: per started minute processed (Studio plan "Editor, AI tools"). Provisional. */
@@ -423,3 +430,219 @@ export function editedAgo(at: Date, now: Date, tz = "UTC"): string {
 
 /** Where a project came from, for the card when it has no export yet ("0:15 · Generate"). */
 export const EDITOR_ORIGIN_LABEL: Record<string, string> = { generate: "Generate", transform: "Transform", template: "Template", translation: "Translate" };
+
+// ------------------------------------------------------------------ cutting by timeline time (Nelio AI plans)
+
+/**
+ * Removes ranges given in timeline time from the video track, splitting clips where needed (speed applied).
+ * Overlay, text and audio clips keep their place.
+ */
+export function cutTimelineRanges(t: Timeline, ranges: Range[]): { timeline: Timeline; cuts: number; savedMs: number } {
+  const next = clone(t);
+  const merged = mergeRanges(ranges);
+  let cuts = 0;
+  let saved = 0;
+  const out: EditorClip[] = [];
+  const positions = new Map(mainPositions(next).map((p) => [p.clip.id, p]));
+  for (const c of video(next).clips) {
+    const p = positions.get(c.id);
+    if (c.kind !== "media" || !p) { out.push(c); continue; }
+    let pieces: Range[] = [{ s: c.inMs, e: c.outMs }];
+    for (const r of merged) {
+      const a = Math.max(r.s, p.startMs), b = Math.min(r.e, p.endMs);
+      if (b <= a) continue;
+      const src = { s: c.inMs + Math.round((a - p.startMs) * c.speed), e: c.inMs + Math.round((b - p.startMs) * c.speed) };
+      pieces = pieces.flatMap((x) => {
+        if (src.e <= x.s || src.s >= x.e) return [x];
+        cuts += 1;
+        saved += (Math.min(src.e, x.e) - Math.max(src.s, x.s)) / c.speed;
+        return [{ s: x.s, e: Math.max(x.s, src.s) }, { s: Math.min(x.e, src.e), e: x.e }].filter((y) => y.e - y.s >= LIMITS_EDITOR.minClipMs);
+      });
+    }
+    pieces.forEach((x, i) => out.push({ ...c, id: i === 0 ? c.id : newId(), inMs: x.s, outMs: x.e, ...(i > 0 ? { transitionIn: undefined, fadeInMs: 0 } : {}), ...(i < pieces.length - 1 ? { fadeOutMs: 0 } : {}) }));
+  }
+  video(next).clips = out;
+  return { timeline: next, cuts, savedMs: Math.round(saved) };
+}
+
+/**
+ * Keeps only [startMs, endMs) of the timeline ("find the strongest 30 seconds"), optionally cutting more ranges
+ * inside it (same timeline time). Overlay, text and audio clips move back by the start.
+ */
+export function keepTimelineRange(t: Timeline, startMs: number, endMs: number, alsoCut: Range[] = []): Timeline {
+  const total = duration(t);
+  const s = Math.max(0, Math.min(startMs, total));
+  const e = Math.max(s, Math.min(endMs, total));
+  if (e - s < LIMITS_EDITOR.minClipMs) return t;
+  const cut = cutTimelineRanges(t, [{ s: 0, e: s }, { s: e, e: Math.max(total, e) + 1 }, ...alsoCut]).timeline;
+  for (const tr of cut.tracks) {
+    if (tr.kind === "video") continue;
+    tr.clips = tr.clips.flatMap((c): EditorClip[] => {
+      const a = Math.max(c.atMs, s), b = Math.min(c.atMs + clipDuration(c), e);
+      if (b - a < LIMITS_EDITOR.minClipMs) return [];
+      if (c.kind === "text") return [{ ...c, atMs: a - s, durMs: b - a }];
+      const from = c.inMs + Math.round((a - c.atMs) * c.speed);
+      return [{ ...c, atMs: a - s, inMs: from, outMs: from + Math.round((b - a) * c.speed) }];
+    });
+  }
+  return cut;
+}
+
+// ------------------------------------------------------------------ what changed since the last save (ED-02 Unsaved)
+
+const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** "Trim and caption size changed since your last save." Empty when nothing changed. */
+export function describeTimelineChanges(saved: Timeline, now: Timeline): string {
+  const parts: string[] = [];
+  const v0 = video(saved).clips, v1 = video(now).clips;
+  const ids0 = v0.map((c) => c.id).join(), ids1 = v1.map((c) => c.id).join();
+  const sorted = (ids: string) => ids.split(",").sort().join();
+  if (v0.length !== v1.length) parts.push(v1.length > v0.length ? "Cuts" : "Clips");
+  else if (ids0 !== ids1 && sorted(ids0) === sorted(ids1)) parts.push("Clip order");
+  else if (v0.some((c, i) => { const d = v1[i]; return c.kind === "media" && d?.kind === "media" && (c.inMs !== d.inMs || c.outMs !== d.outMs); })) parts.push("Trim");
+  const strip = (cs: EditorClip[]) => cs.map((c) => (c.kind === "media" ? { ...c, inMs: 0, outMs: 0 } : c));
+  if (v0.length === v1.length && ids0 === ids1 && !sameJson(strip(v0), strip(v1))) parts.push("Clip settings");
+  const track = (t: Timeline, k: TrackKind) => t.tracks.find((x) => x.kind === k);
+  if (!sameJson(track(saved, "text"), track(now, "text"))) parts.push("Text");
+  if (!sameJson(track(saved, "overlay"), track(now, "overlay"))) parts.push("Overlay");
+  if (!sameJson(track(saved, "voice"), track(now, "voice")) || !sameJson(track(saved, "music"), track(now, "music")) || saved.enhanceVoice !== now.enhanceVoice) parts.push("Audio");
+  if (saved.captions.style !== now.captions.style) parts.push("Caption style");
+  if (saved.captions.sizePct !== now.captions.sizePct) parts.push("Caption size");
+  if (saved.captions.enabled !== now.captions.enabled || saved.captions.highlightKeywords !== now.captions.highlightKeywords || saved.captions.language !== now.captions.language || !sameJson(saved.captions.overrides, now.captions.overrides)) parts.push("Captions");
+  if (saved.hook !== now.hook) parts.push("Hook");
+  if (saved.format !== now.format) parts.push("Format");
+  if (!parts.length) return "";
+  const named = parts.map((p, i) => (i === 0 ? p : p.charAt(0).toLowerCase() + p.slice(1)));
+  const list = named.length === 1 ? named[0] : `${named.slice(0, -1).join(", ")} and ${named.at(-1)}`;
+  return `${list} changed since your last save.`;
+}
+
+// ------------------------------------------------------------------ Nelio AI edits (ED-02)
+
+/**
+ * The Nelio AI rows on ED-02. Silences, filler words and Enhance voice are worked out from the transcript and
+ * the settings, so they are free and instant. "Ask Nelio AI" uses the reasoning model and costs credits.
+ * Reframe and beat sync need speaker tracking and beat detection (D-4S-1), so they show "Coming soon".
+ */
+export const AI_EDIT_ACTIONS = {
+  silences: { label: "Remove silences", gated: false },
+  fillers: { label: "Remove filler words", gated: false },
+  reframe: { label: "Auto reframe to 9:16", gated: true },
+  enhance_voice: { label: "Enhance voice", gated: false },
+  beat_sync: { label: "Beat-sync cuts to music", gated: true },
+  ask: { label: "Ask Nelio AI", gated: false },
+} as const;
+export type AiEditAction = keyof typeof AI_EDIT_ACTIONS;
+export const isAiEditAction = (v: string): v is AiEditAction => v in AI_EDIT_ACTIONS;
+
+/** Silences or filler words removed from every video on the timeline, using each one's transcript. */
+export function cleanupEdit(t: Timeline, wordsByAsset: Record<string, Word[] | undefined>, kind: "silences" | "fillers", language = "en"): { timeline: Timeline; cuts: number; savedMs: number } {
+  let next = t;
+  let cuts = 0;
+  let savedMs = 0;
+  for (const assetId of new Set(video(t).clips.flatMap((c) => (c.kind === "media" ? [c.assetId] : [])))) {
+    const words = wordsByAsset[assetId] ?? [];
+    const ranges = kind === "silences" ? silenceRanges(words) : fillerRanges(words, language);
+    if (!ranges.length) continue;
+    const r = removeSourceRanges(next, assetId, ranges);
+    next = r.timeline;
+    cuts += r.cuts;
+    savedMs += r.savedMs;
+  }
+  return { timeline: next, cuts, savedMs };
+}
+
+/** What "Ask Nelio AI" decided to do. Times are timeline milliseconds; null fields stay as they are. */
+export interface EditPlan {
+  understood: boolean;
+  summary: string;
+  keep: Range | null;
+  cuts: Range[];
+  removeSilences: boolean;
+  removeFillers: boolean;
+  tightenCaptions: boolean;
+  hook: string | null;
+  captionStyle: EditorCaptionStyle | null;
+  captionSizePct: number | null;
+  highlightKeywords: boolean | null;
+  enhanceVoice: boolean | null;
+}
+
+/** The steps shown while an edit runs ("Find the strongest 30 seconds", "Cut pauses and filler", "Tighten captions"). */
+export function planSteps(plan: EditPlan): string[] {
+  const steps: string[] = [];
+  if (plan.keep) steps.push(`Find the strongest ${Math.max(1, Math.round((plan.keep.e - plan.keep.s) / 1000))} seconds`);
+  if (plan.cuts.length || plan.removeSilences || plan.removeFillers) {
+    steps.push(plan.removeSilences && plan.removeFillers ? "Cut pauses and filler" : plan.removeSilences ? "Cut pauses" : plan.removeFillers ? "Cut filler words" : "Make the cuts");
+  }
+  if (plan.hook !== null) steps.push("Write the hook");
+  if (plan.captionStyle || plan.captionSizePct !== null || plan.highlightKeywords !== null) steps.push("Restyle captions");
+  if (plan.tightenCaptions) steps.push("Tighten captions");
+  if (plan.enhanceVoice !== null) steps.push("Enhance voice");
+  return steps;
+}
+
+/** One step of a running edit, stored on the edit so every open editor shows the same progress. */
+export interface AiStep { label: string; state: "done" | "active" | "pending"; detail?: string }
+
+/**
+ * Applies a plan to a timeline: keep a range and cuts (original timeline time), then silences and filler words, then hook and caption
+ * settings. Caption rewrites ("Tighten captions") are applied afterwards with `applyCaptionRewrites`.
+ */
+export function applyEditPlan(t: Timeline, plan: EditPlan, wordsByAsset: Record<string, Word[] | undefined>): { timeline: Timeline; cuts: number } {
+  let next = clone(t);
+  let cuts = 0;
+  // Keep and cuts are both in the original timeline time, so they're applied in one pass.
+  const keep = plan.keep;
+  if (keep) {
+    next = keepTimelineRange(next, keep.s, keep.e, plan.cuts);
+    cuts += plan.cuts.filter((c) => c.e > keep.s && c.s < keep.e).length;
+  } else if (plan.cuts.length) {
+    const r = cutTimelineRanges(next, plan.cuts);
+    next = r.timeline;
+    cuts += r.cuts;
+  }
+  for (const kind of ["silences", "fillers"] as const) {
+    if (kind === "silences" ? !plan.removeSilences : !plan.removeFillers) continue;
+    const r = cleanupEdit(next, wordsByAsset, kind, next.captions.language);
+    next = r.timeline;
+    cuts += r.cuts;
+  }
+  if (plan.hook !== null) next.hook = plan.hook.trim().slice(0, 120);
+  if (plan.captionStyle) next.captions.style = plan.captionStyle;
+  if (plan.captionSizePct !== null) next.captions.sizePct = Math.min(140, Math.max(80, Math.round(plan.captionSizePct / 10) * 10));
+  if (plan.highlightKeywords !== null) next.captions.highlightKeywords = plan.highlightKeywords;
+  if (plan.enhanceVoice !== null) next.enhanceVoice = plan.enhanceVoice;
+  // Cuts move caption lines, so earlier line edits no longer line up.
+  if (cuts || plan.keep) next.captions.overrides = {};
+  return { timeline: next, cuts };
+}
+
+/** Tightened caption lines from Nelio AI, keyed by line start. Lines that no longer exist are ignored. */
+export function applyCaptionRewrites(t: Timeline, words: Word[], rewrites: { key: string; text: string }[]): { timeline: Timeline; changed: number } {
+  const next = clone(t);
+  const keys = new Set(captionLines(next, words).map((l) => l.key));
+  let changed = 0;
+  for (const r of rewrites) {
+    const text = r.text.trim().slice(0, 200);
+    if (!keys.has(r.key) || !text) continue;
+    next.captions.overrides[r.key] = text;
+    changed += 1;
+  }
+  return { timeline: next, changed };
+}
+
+/** The line under "Preview: 0:42 → 0:30": "9 cuts, captions tightened, new hook at the start." */
+export function describePlanResult(before: Timeline, after: Timeline, extra: { cuts: number; captions: number; keptMs?: number }): string {
+  const parts: string[] = [];
+  if (extra.keptMs) parts.push(`kept the strongest ${Math.max(1, Math.round(extra.keptMs / 1000))} seconds`);
+  if (extra.cuts) parts.push(`${extra.cuts} cut${extra.cuts === 1 ? "" : "s"}`);
+  if (extra.captions) parts.push("captions tightened");
+  if (before.hook !== after.hook && after.hook) parts.push("new hook at the start");
+  if (before.captions.style !== after.captions.style || before.captions.sizePct !== after.captions.sizePct || before.captions.highlightKeywords !== after.captions.highlightKeywords) parts.push("captions restyled");
+  if (before.enhanceVoice !== after.enhanceVoice) parts.push(after.enhanceVoice ? "voice enhanced" : "voice enhancement off");
+  if (!parts.length) return "No changes.";
+  const text = parts.join(", ");
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+}

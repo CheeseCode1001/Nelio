@@ -1,12 +1,16 @@
 "use server";
 
-import { createEditorProject, db, findWorkspaceFor, type WorkspaceSummary } from "@nelio/db";
-import { EDITOR_FORMATS, can, type EditorFormat } from "@nelio/domain";
+import {
+  acceptAiEdit, aiEditView, createEditorProject, db, findWorkspaceFor, getAiEdit, saveEditorTimeline, startAiEdit, undoAiEdit,
+  type AiEditView, type WorkspaceSummary,
+} from "@nelio/db";
+import { EDITOR_FORMATS, can, isAiEditAction, parseTimeline, type EditorFormat, type Timeline } from "@nelio/domain";
+import { baseTimeline, editorAsset, type EditorAsset } from "../editor-workspace";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSession, type Session } from "../auth";
 
-type Fail = { ok: false; error: string };
+type Fail = { ok: false; error: string; conflict?: boolean };
 
 async function authorize(slug: string): Promise<{ session: Session; ws: WorkspaceSummary } | Fail> {
   const session = await getSession();
@@ -37,4 +41,95 @@ export async function createEditorProjectAction(slug: string, source: EditorSour
   if (!r.ok) return r;
   revalidatePath(`/w/${slug}/editor`);
   return r;
+}
+
+// ------------------------------------------------------------------ ED-02 Editor workspace
+
+const uuid = z.string().uuid();
+const editorPath = (slug: string, projectId: string) => `/w/${slug}/editor/${projectId}`;
+
+/** Saves the timeline as the next numbered version. A save on an older version is refused as a conflict. */
+export async function saveEditorAction(slug: string, projectId: string, baseVersion: number, timeline: Timeline, note?: string | null): Promise<{ ok: true; version: number; savedAt: string; changed: boolean } | Fail> {
+  const a = await authorize(slug);
+  if ("ok" in a) return a;
+  if (!uuid.safeParse(projectId).success || !Number.isInteger(baseVersion)) return { ok: false, error: "This project was deleted." };
+  const r = await saveEditorTimeline(db(), { workspaceId: a.ws.workspaceId, projectId, userId: a.session.user.id, baseVersion, timeline, note: note ?? null });
+  if (!r.ok) return r;
+  if (r.changed) {
+    revalidatePath(editorPath(slug, projectId));
+    revalidatePath(`/w/${slug}/editor`);
+  }
+  return { ok: true, version: r.version, savedAt: r.savedAt.toISOString(), changed: r.changed };
+}
+
+/** A video picked in the Media panel: its playback URL and transcript, for the preview and captions. */
+export async function editorAssetAction(slug: string, assetId: string): Promise<{ ok: true; asset: EditorAsset } | Fail> {
+  const a = await authorize(slug);
+  if ("ok" in a) return a;
+  if (!uuid.safeParse(assetId).success) return { ok: false, error: "This video was deleted." };
+  const asset = await editorAsset(a.ws.workspaceId, assetId);
+  return asset ? { ok: true, asset } : { ok: false, error: "This video isn’t ready to edit." };
+}
+
+/** Versions: the timeline of an earlier version, restored into the editor as unsaved edits. */
+export async function revisionTimelineAction(slug: string, projectId: string, number: number): Promise<{ ok: true; timeline: Timeline } | Fail> {
+  const a = await authorize(slug);
+  if ("ok" in a) return a;
+  if (!uuid.safeParse(projectId).success) return { ok: false, error: "This project was deleted." };
+  const p = await db().editorProject.findFirst({ where: { id: projectId, workspaceId: a.ws.workspaceId, deletedAt: null }, select: { id: true } });
+  if (!p) return { ok: false, error: "This project was deleted." };
+  const t = await baseTimeline(p.id, number);
+  return t ? { ok: true, timeline: t } : { ok: false, error: "That version isn’t available." };
+}
+
+async function view(workspaceId: string, editId: string): Promise<AiEditView | null> {
+  const e = await getAiEdit(db(), workspaceId, editId);
+  if (!e) return null;
+  const row = await db().editorAiEdit.findUnique({ where: { id: e.id }, select: { projectId: true } });
+  return aiEditView(e, row ? await baseTimeline(row.projectId, e.baseVersion) : null);
+}
+
+/** Starts a Nelio AI edit on the saved version. The editor saves unsaved edits first. */
+export async function startAiEditAction(slug: string, projectId: string, action: string, prompt: string | null, baseVersion: number): Promise<{ ok: true; edit: AiEditView } | Fail> {
+  const a = await authorize(slug);
+  if ("ok" in a) return a;
+  if (!uuid.safeParse(projectId).success || !isAiEditAction(action)) return { ok: false, error: "Choose an edit and try again." };
+  if (action === "ask") {
+    const text = prompt?.trim() ?? "";
+    if (text.length < 3 || text.length > 300) return { ok: false, error: "Describe the edit in a few words." };
+    if (!process.env.AI_API_KEY) return { ok: false, error: "Nelio AI isn’t switched on for this deployment yet." };
+  }
+  const r = await startAiEdit(db(), { orgId: a.ws.orgId, workspaceId: a.ws.workspaceId, projectId, userId: a.session.user.id, userName: a.session.user.fullName, action, prompt, baseVersion });
+  if (!r.ok) return r;
+  const edit = await view(a.ws.workspaceId, r.editId);
+  return edit ? { ok: true, edit } : { ok: false, error: "Nelio AI couldn’t start this edit." };
+}
+
+/** Polled while an edit runs. */
+export async function aiEditStatusAction(slug: string, editId: string): Promise<{ ok: true; edit: AiEditView } | Fail> {
+  const a = await authorize(slug);
+  if ("ok" in a) return a;
+  if (!uuid.safeParse(editId).success) return { ok: false, error: "This edit isn’t available any more." };
+  const edit = await view(a.ws.workspaceId, editId);
+  return edit ? { ok: true, edit } : { ok: false, error: "This edit isn’t available any more." };
+}
+
+/** Accept edit: the preview becomes the next version. */
+export async function acceptAiEditAction(slug: string, projectId: string, editId: string): Promise<{ ok: true; version: number; timeline: Timeline; savedAt: string } | Fail> {
+  const a = await authorize(slug);
+  if ("ok" in a) return a;
+  if (!uuid.safeParse(editId).success) return { ok: false, error: "This preview isn’t available any more." };
+  const r = await acceptAiEdit(db(), { workspaceId: a.ws.workspaceId, editId, userId: a.session.user.id });
+  if (!r.ok) return r;
+  revalidatePath(editorPath(slug, projectId));
+  revalidatePath(`/w/${slug}/editor`);
+  const t = parseTimeline(r.timeline);
+  return { ok: true, version: r.version, timeline: t.ok ? t.timeline : r.timeline, savedAt: new Date().toISOString() };
+}
+
+export async function undoAiEditAction(slug: string, editId: string): Promise<{ ok: true } | Fail> {
+  const a = await authorize(slug);
+  if ("ok" in a) return a;
+  if (!uuid.safeParse(editId).success) return { ok: false, error: "This preview isn’t available any more." };
+  return undoAiEdit(db(), { workspaceId: a.ws.workspaceId, editId });
 }
