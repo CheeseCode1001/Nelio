@@ -34,6 +34,7 @@ const DEV_PAGES = [
   { href: "/dev/ui/editor/workspace", label: "ED-02 states" },
   { href: "/dev/ui/editor/templates", label: "ED-04 states" },
   { href: "/dev/ui/translate", label: "TR states" },
+  { href: "/dev/ui/likeness", label: "ST-11 states" },
 ];
 
 export function DevNav({ current }: { current: string }) {

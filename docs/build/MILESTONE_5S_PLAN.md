@@ -76,3 +76,31 @@ No email service is configured (B-03). The owner chose in-app delivery plus a co
   - `consent_uses`: append-only, with no foreign key to the workspace, so deleting a workspace never rewrites the log.
 - Renders and media files gain `ai_changed` and `credentials` (none, pending or applied). Media files also gain `made_with`, the Studio tool that made them.
 - Every new table has row-level security with no policies, as before.
+
+**D-5S-6: ST-11 Likeness and voice (slice 2).**
+- The page is at `/account/likeness`, a new "Likeness and voice" tab in Account settings, behind the `studio.consent` flag. It shows Filled, Empty, Loading, Verify, Revoke and Incoming, on desktop and mobile. The dev preview is `/dev/ui/likeness?state=`.
+- Working now:
+  - **Grant access:** to a Nelio account by email, or to one of your own workspaces. You choose likeness, voice or both, a purpose, and an end date up to a year away.
+  - **Revoke:** the dialog says how many scheduled posts will be held. The owner's own posts are never touched.
+  - **Pause and resume** a likeness. While paused, nobody can use it, the owner included.
+  - **Delete** a voice. It ends every grant that covers it.
+  - **Usage:** every output a likeness or voice went into.
+  - **The incoming-request banner:** "Review request" opens the request page built in slice 3.
+- Gated, as D-5S-1 says:
+  - "Verify likeness" opens the board's dialog with "Live checks aren't set up yet" in place of the camera (B-22).
+  - "Clone my voice" explains that voice cloning isn't set up (B-18).
+  - Until then everyone's page is the Empty state. A grant made before verifying is kept and labelled "Starts once you verify".
+- The board has no design for the "Grant access" dialog. It uses the standard dialog, fields and pill checkboxes, and is marked as placeholder wording pending legal review (B-25).
+- The revoke dialog uses the person's first name instead of "He" ("Tobi stops being able to use it now").
+- The Empty board's two stickers are the camera (likeness) and headphones (voice). The headphones sticker was copied from the Studio canvas into `public/stickers`.
+- Revoking or expiring a grant does the following, as a licence does:
+  - holds the scheduled and waiting posts made with it;
+  - cancels its queued renders;
+  - writes an audit event;
+  - posts to the activity feed of each affected workspace;
+  - sends a "security" notification to the grantee and that workspace's managers.
+- The worker sweeps grants past their date, and invite links that ran out, every minute.
+- Two kit changes:
+  - `RowCardList` accepts `columns` when its rows are wrapped in components.
+  - `Banner` wraps its button under the text on narrow screens (handoff §6.9). This applies to every banner with a button.
+- `check:consent` runs 41 checks on the real database: the database rules, grants, use before and after verification, the append-only log, pause, revoke (held post, untouched draft, canceled render, audit, feed, notification), workspace grants, the expiry sweep and delete. It marks its own test voice verified in place of the live check.

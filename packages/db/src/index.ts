@@ -10,3 +10,4 @@ export * from "./editor";
 export * from "./editor-edits";
 export * from "./editor-export";
 export * from "./translate";
+export * from "./consent";

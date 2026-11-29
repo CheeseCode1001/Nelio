@@ -8,6 +8,7 @@ const TABS: { id: ScreenId; label: string; href: string }[] = [
   { id: "ST-03", label: "Appearance", href: "/account/appearance" },
   { id: "ST-04", label: "Notifications", href: "/account/notifications" },
   { id: "ST-09", label: "Privacy", href: "/account/privacy" },
+  { id: "ST-11", label: "Likeness and voice", href: "/account/likeness" },
 ];
 
 /** Account settings tabs (generator `setnav`): pill tabs, active = ink. Links, so each tab has its own address. */

@@ -2,7 +2,7 @@ import { Queue, Worker, type Job } from "bullmq";
 import IORedis from "ioredis";
 import { dispatchOutbox } from "./dispatcher";
 import { deliverNotification } from "./notify";
-import { db, resetBudgetWeeks, sweepLicenses } from "@nelio/db";
+import { db, resetBudgetWeeks, sweepConsent, sweepLicenses } from "@nelio/db";
 import { processStep, startDueRuns, sweepTimeouts } from "./steps";
 import { checkCreatorVideos } from "./creator-videos";
 
@@ -48,6 +48,8 @@ void loop("timeouts", 60_000, () => sweepTimeouts());
 void loop("budget-week", 5 * 60_000, () => resetBudgetWeeks(db()));
 void loop("creator-videos", 5_000, () => checkCreatorVideos());
 void loop("licenses", 60_000, () => sweepLicenses(db()));
+// Milestone 5S: consent grants that reached their end date, and invite links that ran out (D-5S-3).
+void loop("consent", 60_000, () => sweepConsent(db()));
 console.log("Nelio worker started: queues agent-steps, notify; outbox, schedule, timeout, budget-week, creator-video and licence-expiry loops running.");
 
 async function shutdown() {

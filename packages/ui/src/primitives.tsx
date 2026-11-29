@@ -201,15 +201,16 @@ const BANNER_FG: Record<Tone, string> = { blue: "text-accent-text", lime: "text-
 /** One banner, at most one action (handoff §8). Errors use role="alert" so they are announced. */
 export function Banner({ tone, title, text, action, className }: { tone: Tone; title: string; text?: string; action?: ReactNode; className?: string }) {
   return (
-    <div role={tone === "err" ? "alert" : "status"} data-enter-item="" className={cn("flex items-center gap-3 rounded-row px-4 py-3.5", TONES[tone].split(" ")[0], className)}>
+    <div role={tone === "err" ? "alert" : "status"} data-enter-item="" className={cn("flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-row px-4 py-3.5", TONES[tone].split(" ")[0], className)}>
       <span className={cn("inline-flex size-9 flex-none items-center justify-center rounded-xl bg-surface-1", BANNER_FG[tone])}>
         <Icon name={BANNER_ICON[tone]} size={18} strokeWidth={2.4} />
       </span>
-      <div className="min-w-0 grow">
+      <div className="min-w-0 flex-1 basis-[200px]">
         <div className="text-sm font-bold text-text">{title}</div>
         {text ? <div className="mt-px text-[13.5px] text-text">{text}</div> : null}
       </div>
-      {action}
+      {/* Handoff §6.9: on narrow screens the button wraps under the text, lined up with it. */}
+      {action ? <div className="ml-12 flex-none sm:ml-0">{action}</div> : null}
     </div>
   );
 }

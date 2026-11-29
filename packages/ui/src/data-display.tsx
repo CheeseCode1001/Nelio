@@ -204,10 +204,15 @@ type RowCardProps = { primary: ReactNode; fields: RowField[]; action?: ReactNode
  * out). Below 1024 px: each row is a card with the title (and its headline chip) on top, fields two to a row,
  * then the action.
  */
-export function RowCardList({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+/**
+ * `columns`: the row shape when the children are wrappers around `RowCard` (the list can't read their fields):
+ * how many fields each row has, and whether it has an action.
+ */
+export function RowCardList({ label, children, className, columns }: { label: string; children: ReactNode; className?: string; columns?: { fields: number; action?: boolean } }) {
   const first = Children.toArray(children).find((c): c is ReactElement<RowCardProps> => isValidElement(c) && Array.isArray((c.props as RowCardProps).fields));
-  const n = first ? first.props.fields.length : 0;
-  const cols = `minmax(240px,auto)${" auto".repeat(n)}${first?.props.action ? " auto" : ""}`;
+  const n = columns?.fields ?? (first ? first.props.fields.length : 0);
+  const action = columns ? columns.action : Boolean(first?.props.action);
+  const cols = `minmax(240px,auto)${" auto".repeat(n)}${action ? " auto" : ""}`;
   return (
     <div
       role="list"

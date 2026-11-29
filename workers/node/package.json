@@ -18,7 +18,8 @@
     "check:editor-workspace": "tsx --env-file=../../apps/web/.env.local scripts/editor-workspace-check.ts",
     "check:editor-export": "tsx --env-file=../../apps/web/.env.local scripts/editor-export-check.ts",
     "bench:translate": "tsx --env-file=../../apps/web/.env.local scripts/translate-benchmark.ts",
-    "check:translate": "tsx --env-file=../../apps/web/.env.local scripts/translate-check.ts"
+    "check:translate": "tsx --env-file=../../apps/web/.env.local scripts/translate-check.ts",
+    "check:consent": "tsx --env-file=../../apps/web/.env.local scripts/consent-check.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.10.0",
