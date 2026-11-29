@@ -120,7 +120,7 @@ export function captionChunks(words: Word[], startMs: number, endMs: number, sty
 
 // ------------------------------------------------------------------ captions file (ASS) for the renderer
 
-const assTime = (ms: number) => {
+export const assTime = (ms: number) => {
   const cs = Math.max(0, Math.round(ms / 10));
   const h = Math.floor(cs / 360000);
   const m = Math.floor((cs % 360000) / 6000);
@@ -133,7 +133,7 @@ export function assColour(hex: string, alpha = 0): string {
   const r = h.slice(0, 2), g = h.slice(2, 4), b = h.slice(4, 6);
   return `&H${alpha.toString(16).padStart(2, "0")}${b}${g}${r}`.toUpperCase();
 }
-const assText = (t: string) => t.replace(/\\/g, "＼").replace(/[{}]/g, "").replace(/\n/g, "\\N");
+export const assText = (t: string) => t.replace(/\\/g, "＼").replace(/[{}]/g, "").replace(/\n/g, "\\N");
 
 export interface AssOptions {
   format: ClipFormat;

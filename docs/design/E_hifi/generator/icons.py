@@ -28,3 +28,11 @@ IC.update({
  'filter':'M3 5h18l-7 8v6l-4-2v-4z', 'sliders':'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4', 'menu':'M4 6h16M4 12h16M4 18h16',
  'star':'M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z',
 })
+# Nelio Studio canvas (ED-02 Editor workspace): rail, timeline tracks and toolbar.
+IC.update({
+ 'captions':'M3 5h18v14H3zM10 10.5a2.5 2.5 0 1 0 0 3M17 10.5a2.5 2.5 0 1 0 0 3',
+ 'layers':'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5',
+ 'mic':'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6',
+ 'split':'M12 3v18M7 8l-4 4 4 4M17 8l4 4-4 4',
+ 'undo':'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
+})

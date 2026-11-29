@@ -1,7 +1,9 @@
 import "server-only";
 import { db, isStorageConfigured, signedGetUrl, storageKeys } from "@nelio/db";
-import { effectiveStatus, formatBytes, formatDuration } from "@nelio/domain";
+import { effectiveStatus, formatDuration } from "@nelio/domain";
 import type { IconName, Tone } from "@nelio/ui";
+import { hasClipProject } from "@/lib/renders";
+import { orgStorage } from "@/lib/storage-usage";
 
 export const MEDIA_FILTERS = ["all", "uploads", "licensed", "clips", "exports"] as const;
 export type MediaFilter = (typeof MEDIA_FILTERS)[number];
@@ -34,13 +36,13 @@ function when(at: Date, now: Date, tz: string): string {
   return day(at) === day(now) ? time : new Intl.DateTimeFormat("en-GB", { timeZone: tz, day: "numeric", month: "short" }).format(at);
 }
 
-async function poster(workspaceId: string, assetId: string): Promise<string | null> {
+export async function poster(workspaceId: string, assetId: string): Promise<string | null> {
   if (!isStorageConfigured()) return null;
   return signedGetUrl(storageKeys.poster(workspaceId, assetId), { expiresIn: 900 }).catch(() => null);
 }
 
 /** CL-01 from real data: uploads, licensed sources, draft clips and exports, newest first. */
-export async function loadMedia(workspaceId: string, filter: MediaFilter, base: { studio: string; upload: string; exports: string }, now = new Date()) {
+export async function loadMedia(workspaceId: string, orgId: string, filter: MediaFilter, base: { studio: string; upload: string; exports: string }, now = new Date()) {
   const client = db();
   const ws = await client.workspace.findUniqueOrThrow({ where: { id: workspaceId }, select: { timezone: true } });
   const tz = ws.timezone;
@@ -59,7 +61,7 @@ export async function loadMedia(workspaceId: string, filter: MediaFilter, base: 
     filter === "all" || filter === "exports"
       ? client.render.findMany({ where: { workspaceId, status: "ready" }, orderBy: { updatedAt: "desc" }, take: 60, select: { id: true, hook: true, format: true, project: { select: { name: true, assetId: true, startMs: true, endMs: true } } } })
       : [],
-    client.mediaAsset.aggregate({ where: { workspaceId, deletedAt: null }, _sum: { sizeBytes: true } }),
+    orgStorage(orgId),
   ]);
 
   const items: MediaItem[] = [];
@@ -87,12 +89,13 @@ export async function loadMedia(workspaceId: string, filter: MediaFilter, base: 
     });
   }
   for (const r of renders) {
+    if (!hasClipProject(r)) continue;
     items.push({
       id: r.id, kind: "export", title: r.project.name, sub: `${formatDuration((r.project.endMs - r.project.startMs) / 1000, "clock")} · ${r.format}`,
       chip: { label: "exported", tone: "ok", icon: "download" }, poster: await poster(workspaceId, r.project.assetId), overlay: r.hook.toUpperCase().split(/\s+/).slice(0, 2).join(" "),
       href: base.exports,
     });
   }
-  return { items, licensed: await client.licenseAgreement.count({ where: { workspaceId, status: "active", OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] } }), storageUsed: formatBytes(Number(storage._sum.sizeBytes ?? 0)), anyUploads: (await client.mediaAsset.count({ where: { workspaceId, deletedAt: null } })) > 0 };
+  return { items, licensed: await client.licenseAgreement.count({ where: { workspaceId, status: "active", OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] } }), storage: { label: storage.label, level: storage.level }, anyUploads: (await client.mediaAsset.count({ where: { workspaceId, deletedAt: null } })) > 0 };
 }
 export type MediaData = Awaited<ReturnType<typeof loadMedia>>;

@@ -1,3 +1,4 @@
+import { studioToolEnabled } from "@nelio/config";
 import { db } from "@nelio/db";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -18,5 +19,5 @@ export default async function StudioRoute({ params, searchParams }: { params: Pr
   const d = await loadStudio(workspace.workspaceId, assetId, project, timezone);
   if (!d) notFound();
   const href = hrefForWorkspace(workspace);
-  return <StudioPage slug={workspace.slug} d={d} hrefs={{ library: href("CL-01"), variants: `/w/${workspace.slug}/studio/${assetId}/variants${d.project ? `?project=${d.project.id}` : ""}` }} />;
+  return <StudioPage slug={workspace.slug} d={d} hrefs={{ library: href("CL-01"), editor: studioToolEnabled("editor") ? href("ED-01") : undefined, translate: studioToolEnabled("translate") ? `${href("TR-01")}/new?asset=${assetId}` : undefined, variants: `/w/${workspace.slug}/studio/${assetId}/variants${d.project ? `?project=${d.project.id}` : ""}` }} />;
 }

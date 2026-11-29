@@ -98,7 +98,7 @@ export async function loadOverview(c: CreatorContext, now = new Date()): Promise
     }),
     uses: recent.map((p) => {
       const plat = p.platforms[0] as LicensePlatform | undefined;
-      return { id: p.id, who: p.render?.project.asset.workspace.name ?? "—", video: p.render?.project.asset.filename ?? "—", platform: plat && BADGE[plat] ? BADGE[plat] : null, when: relativeTime(p.updatedAt, now) };
+      return { id: p.id, who: p.render?.project?.asset.workspace.name ?? "—", video: p.render?.project?.asset.filename ?? "—", platform: plat && BADGE[plat] ? BADGE[plat] : null, when: relativeTime(p.updatedAt, now) };
     }),
   };
 }
@@ -220,28 +220,30 @@ export async function loadUsage(c: CreatorContext, tab: UsageTab, take = 200): P
     }),
     client.post.count({ where: { ...where, state: { in: ["published", "scheduled", "needs_approval", "on_hold"] } } }),
   ]);
-  const videoIds = [...new Set(posts.map((p) => p.render?.project.asset.creatorVideoId).filter((x): x is string => Boolean(x)))];
+  const videoIds = [...new Set(posts.map((p) => p.render?.project?.asset.creatorVideoId).filter((x): x is string => Boolean(x)))];
   const titles = new Map((await client.creatorVideo.findMany({ where: { id: { in: videoIds } }, select: { id: true, title: true } })).map((v) => [v.id, v.title]));
   const label: Record<string, string> = { instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok", facebook: "Facebook" };
   const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Lagos" });
   return {
     tab,
     any: any > 0,
-    rows: posts.map((p) => {
-      const a = p.render!.project.asset;
+    rows: posts.flatMap((p) => {
+      const project = p.render?.project;
+      if (!project) return [];
+      const a = project.asset;
       const plat = p.platforms[0] as LicensePlatform | undefined;
       const st = a.license?.status;
-      return {
+      return [{
         id: p.id,
         who: a.workspace.name,
         video: (a.creatorVideoId && titles.get(a.creatorVideoId)) || a.filename,
-        clip: p.render!.project.name,
+        clip: project.name,
         platform: plat && BADGE[plat] ? BADGE[plat] : null,
         platformName: plat ? label[plat] ?? plat : "—",
         status: p.state === "published" ? "published" : p.state === "on_hold" ? "on_hold" : "scheduled",
         held: p.state === "on_hold" ? (st === "revoked" ? "revoked" : st === "expired" ? "expired" : null) : null,
         when: date.format(p.updatedAt),
-      };
+      }];
     }),
   };
 }

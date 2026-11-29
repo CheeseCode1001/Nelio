@@ -345,7 +345,7 @@ export async function startRenderRun(tx: Tx, args: { projectId: string; userId: 
  */
 export async function cancelRenderRun(tx: Tx, args: { renderId: string; workspaceId: string; byUserName: string; now?: Date }): Promise<boolean> {
   const now = args.now ?? new Date();
-  const render = await tx.render.findFirst({ where: { id: args.renderId, workspaceId: args.workspaceId, status: { in: ["queued", "rendering"] } }, select: { id: true, orgId: true, runId: true, project: { select: { name: true } } } });
+  const render = await tx.render.findFirst({ where: { id: args.renderId, workspaceId: args.workspaceId, status: { in: ["queued", "rendering"] } }, select: { id: true, orgId: true, runId: true, project: { select: { name: true } }, editorProject: { select: { name: true } } } });
   if (!render) return false;
   await tx.render.update({ where: { id: render.id }, data: { status: "canceled", statusText: `Canceled by ${args.byUserName}` } });
   if (!render.runId) return true;
@@ -361,6 +361,6 @@ export async function cancelRenderRun(tx: Tx, args: { renderId: string; workspac
   await tx.runStep.updateMany({ where: { runId: render.runId, status: { in: ["queued", "running", "paused"] } }, data: { status: "canceled", finishedAt: now } });
   const released = await tx.agentSpend.findMany({ where: { runId: render.runId, kind: "release" }, select: { credits: true } });
   const run = await tx.agentRun.update({ where: { id: render.runId }, data: { status: "canceled", finishedAt: now, actualCredits: 0, refundedCredits: released.reduce((n, e) => n + e.credits, 0) }, select: { id: true, number: true } });
-  await recordActivity(tx, { orgId: render.orgId, workspaceId: args.workspaceId, runId: run.id, type: "run.canceled", status: "canceled", title: `Render #${run.number} canceled`, detail: `${render.project.name} · by ${args.byUserName}` });
+  await recordActivity(tx, { orgId: render.orgId, workspaceId: args.workspaceId, runId: run.id, type: "run.canceled", status: "canceled", title: `Render #${run.number} canceled`, detail: `${render.project?.name ?? render.editorProject?.name ?? "Render"} · by ${args.byUserName}` });
   return true;
 }

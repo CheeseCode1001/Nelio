@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 
-/** Cookies that let the root layout paint the right theme and motion before any script runs (D-21). */
+/** Cookies that let the root layout paint the right theme and motion before any script runs (D-21: Dark is the default). */
 export const THEME_COOKIE = "nelio-theme";
 export const MOTION_COOKIE = "nelio-motion";
 
@@ -10,7 +10,7 @@ export type ThemePref = "light" | "dark" | "system";
 export async function readPreferences(): Promise<{ theme: ThemePref; reduceMotion: boolean }> {
   const store = await cookies();
   const t = store.get(THEME_COOKIE)?.value;
-  return { theme: t === "dark" || t === "system" ? t : "light", reduceMotion: store.get(MOTION_COOKIE)?.value === "reduce" };
+  return { theme: t === "light" || t === "system" ? t : "dark", reduceMotion: store.get(MOTION_COOKIE)?.value === "reduce" };
 }
 
 /** Writes the preference cookies. Called after saving to the account and after signing in. */

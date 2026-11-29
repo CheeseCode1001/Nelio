@@ -6,6 +6,7 @@ import { AgentCard } from "@/components/agents/agent-card";
 import { ChecklistCard } from "./checklist";
 import { CHECKLIST, isFirstRun, type AgentCardData, type CommandCenterData, type StripState } from "./model";
 import { sampleFor } from "./sample";
+import { ToolStrip } from "./tool-strip";
 
 export type HrefFor = (id: ScreenId) => string;
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -80,6 +81,7 @@ function Filled({ d, href, workspaceSlug }: { d: CommandCenterData; href: HrefFo
     <>
       {d.hero ? <Hero d={d} href={href} /> : null}
       {!d.checklist.dismissed && d.checklist.done.length < 5 ? <ChecklistCard done={d.checklist.done} links={checklistLinks(href)} /> : null}
+      <ToolStrip title="Create something" href={href} allHref={href("CS-01")} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-5">
         <div className="flex min-w-0 flex-col gap-4">
           <SectionTitle title="Your agents" right={<ButtonLink href={href("APP-06")} variant="secondary" size="sm" icon="plus">New agent</ButtonLink>} />
@@ -155,6 +157,7 @@ function Empty({ d, href }: { d: CommandCenterData; href: HrefFor }) {
         </div>
       </section>
       {!d.checklist.dismissed ? <ChecklistCard done={d.checklist.done} links={checklistLinks(href)} /> : null}
+      <ToolStrip title="Or start with a tool" href={href} allHref={href("CS-01")} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
         <EmptyState
           illustration="agents"

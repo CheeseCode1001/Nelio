@@ -10,14 +10,16 @@ import { Icon, cn, type IconName } from "./primitives";
 const CARD = "box-border flex w-full min-w-0 flex-col overflow-hidden rounded-[28px] border border-transparent bg-surface-1 shadow-card";
 const SOFT_BUTTON = "tap-target box-border inline-flex h-10 w-full flex-none cursor-pointer items-center justify-center gap-[7px] whitespace-nowrap rounded-full border-0 px-[18px] font-body text-sm font-bold no-underline";
 
-export type TileTint = "yellow" | "blue" | "lime" | "pink" | "orange" | "green";
+export type TileTint = "yellow" | "blue" | "lime" | "pink" | "orange" | "green" | "violet";
+/** Icon squares keep these pastel fills in Light and Dark alike (dark-default refresh, 28 Nov 2026). */
 const TINT: Record<TileTint, string> = {
-  yellow: "bg-warn-tint text-warn-text",
-  blue: "bg-accent-tint text-accent-text",
-  lime: "bg-lime-tint text-lime-text",
-  pink: "bg-ai-tint text-ai-text",
-  orange: "bg-err-tint text-err-text",
-  green: "bg-ok-tint text-ok-text",
+  yellow: "bg-[#FFF3D1] text-[#8A5A00]",
+  blue: "bg-[#E6EEFF] text-[#2F5BFF]",
+  lime: "bg-[#E8F8D0] text-[#3F6B00]",
+  pink: "bg-[#FFE4F2] text-[#B0157A]",
+  orange: "bg-[#FFE8DA] text-[#B4470F]",
+  green: "bg-[#DDF7E6] text-[#0E6F38]",
+  violet: "bg-[#F1E8FF] text-[#6B2BD9]",
 };
 
 /** Three short stats split by thin rules (draft, campaign and source cards). */
@@ -41,7 +43,9 @@ export function StatSplit({ items, className }: { items: { icon?: IconName; labe
  * Tool tile (Cards board "B"): tinted icon, a corner slot, title, short description and a soft full-width button.
  * `action` is a link, a button, or a disabled "coming later" label.
  */
-export function ToolTile({ icon, tint, title, text, action, corner }: {
+export function ToolTile({ icon, tint, title, text, action, corner, picture }: {
+  /** The picture header (a design photo URL). */
+  picture?: string;
   icon: IconName;
   tint: TileTint;
   title: string;
@@ -52,6 +56,12 @@ export function ToolTile({ icon, tint, title, text, action, corner }: {
   const btn = cn(SOFT_BUTTON, "bg-surface-2 text-text hover:text-text", action.disabled && "cursor-not-allowed opacity-70");
   return (
     <article data-enter-item="" className={cn(CARD, "gap-3 p-[18px]")}>
+      {picture ? (
+        <div className="relative -mx-2 -mt-2 mb-0.5 aspect-video overflow-hidden rounded-2xl bg-surface-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- design photo, fixed crop */}
+          <img src={picture} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 size-full object-cover object-center" />
+        </div>
+      ) : null}
       <div className="flex items-start justify-between gap-2.5">
         <span className={cn("inline-flex size-11 flex-none items-center justify-center rounded-[14px]", TINT[tint])}><Icon name={icon} size={20} strokeWidth={2.2} /></span>
         {corner}

@@ -5,6 +5,7 @@ import { DESTINATIONS, POST_KINDS, can, draftTitle, hashtagsIn, type PostContent
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSession, type Session } from "../auth";
+import { hasClipProject } from "@/lib/renders";
 
 type Fail = { ok: false; error: string };
 
@@ -47,7 +48,7 @@ export async function saveDraftAction(slug: string, draftId: string | null, inpu
   let clipName: string | null = null;
   if (v.renderId) {
     const r = await client.render.findFirst({ where: { id: v.renderId, workspaceId: a.ws.workspaceId, status: "ready" }, select: { label: true, project: { select: { name: true, assetId: true } } } });
-    if (!r) return { ok: false, error: "That clip isn’t available any more. Pick another one." };
+    if (!r || !hasClipProject(r)) return { ok: false, error: "That clip isn’t available any more. Pick another one." };
     clipName = `${r.project.name}${r.label ? ` · ${r.label.split(" · ")[0]}` : ""}`;
     // Licensed clips always carry the owner's attribution (CS-02 Licensed: added automatically).
     const lic = await licenseForAsset(client, r.project.assetId, { action: "schedule" });

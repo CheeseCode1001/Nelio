@@ -1,4 +1,4 @@
-import { ButtonLink, DraftCard, EmptyState, Ghost, Motion, PageHead, SoftChip, ToolTile } from "@nelio/ui";
+import { ButtonLink, DraftCard, EmptyState, Ghost, Motion, PageHead, SoftChip, ToolTile, photoSrc } from "@nelio/ui";
 import type { DraftRow } from "@/lib/content";
 import { SAMPLE_DRAFTS } from "./sample";
 
@@ -16,12 +16,12 @@ function Tiles({ h }: { h: ContentHrefs }) {
   const later = <SoftChip>Coming later</SoftChip>;
   return (
     <div data-enter="" className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))]">
-      <ToolTile icon="pen" tint="yellow" title="Write a script" text="Hooks, outlines and full scripts in your voice. Pick a hook, then expand it." action={{ label: "Start writing", href: h.script }} />
-      <ToolTile icon="msg" tint="blue" title="Posts & captions" text="Platform-ready captions with hashtags, sized for each network." action={{ label: "Write a caption", href: h.caption }} />
-      <ToolTile icon="image" tint="lime" title="Create an image" text="Thumbnails and quote cards that use your brand kit colours and fonts." corner={later} action={{ label: "Coming later", disabled: true }} />
-      <ToolTile icon="film" tint="pink" title="Original AI video" text="Generate a short video from a prompt. Arrives after launch." corner={later} action={{ label: "Join the waitlist", href: h.aiVideo }} />
-      <ToolTile icon="list" tint="orange" title="Templates" text="Reusable formats for series: weekly recap, myth vs fact, top 3." corner={later} action={{ label: "Coming later", disabled: true }} />
-      <ToolTile icon="shield" tint="green" title="Remix licensed content" text="Clip and caption content you licensed, inside each license’s rules." action={{ label: "Pick a source", href: h.licensing }} />
+      <ToolTile icon="pen" tint="yellow" picture={photoSrc("s7")} title="Write a script" text="Hooks, outlines and full scripts in your voice. Pick a hook, then expand it." action={{ label: "Start writing", href: h.script }} />
+      <ToolTile icon="msg" tint="blue" picture={photoSrc("s8")} title="Posts & captions" text="Platform-ready captions with hashtags, sized for each network." action={{ label: "Write a caption", href: h.caption }} />
+      <ToolTile icon="image" tint="lime" picture={photoSrc("s9")} title="Create an image" text="Thumbnails and quote cards that use your brand kit colours and fonts." corner={later} action={{ label: "Coming later", disabled: true }} />
+      <ToolTile icon="film" tint="pink" picture={photoSrc("s3")} title="Original AI video" text="Generate a short video from a prompt. Arrives after launch." corner={later} action={{ label: "Join the waitlist", href: h.aiVideo }} />
+      <ToolTile icon="list" tint="orange" picture={photoSrc("s10")} title="Templates" text="Reusable formats for series: weekly recap, myth vs fact, top 3." corner={later} action={{ label: "Coming later", disabled: true }} />
+      <ToolTile icon="shield" tint="violet" picture={photoSrc("s11")} title="Remix licensed content" text="Clip and caption content you licensed, inside each license’s rules." action={{ label: "Pick a source", href: h.licensing }} />
     </div>
   );
 }

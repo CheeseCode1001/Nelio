@@ -1,5 +1,6 @@
 "use client";
 
+import { NewProjectButton } from "@/components/editor/new-project-button";
 import { Banner, Button, ButtonLink, Chip, EmptyState, Ghost, Icon, Motion, PageHead, cn } from "@nelio/ui";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
@@ -59,7 +60,7 @@ function ExportCard({ r, action }: { r: ExportRow; action: ReactNode }) {
   );
 }
 
-function Actions({ r, slug, onError }: { r: ExportRow; slug?: string; onError: (e: string | null) => void }) {
+function Actions({ r, slug, editor, onError }: { r: ExportRow; slug?: string; editor?: string; onError: (e: string | null) => void }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const run = (fn: typeof cancelRenderAction) => {
@@ -73,15 +74,20 @@ function Actions({ r, slug, onError }: { r: ExportRow; slug?: string; onError: (
   };
   if (r.status === "queued" || r.status === "rendering") return <Button variant="ghost" size="sm" className={ON_DARK} onClick={() => run(cancelRenderAction)} loading={pending}>Cancel</Button>;
   if (r.status === "ready") {
-    return r.downloadUrl
+    const download = r.downloadUrl
       ? <ButtonLink variant="ghost" size="sm" icon="download" className={ON_DARK} href={r.downloadUrl} download>Download</ButtonLink>
       : <Button variant="ghost" size="sm" icon="download" className={ON_DARK} disabled>Download</Button>;
+    if (!editor) return download;
+    if (r.editorProjectId) return <span className="flex flex-wrap gap-1">{download}<ButtonLink variant="ghost" size="sm" icon="file" className={ON_DARK} href={`${editor}/${r.editorProjectId}`}>Open in Editor</ButtonLink></span>;
+    return <span className="flex flex-wrap gap-1">{download}<NewProjectButton slug={slug} base={editor} source={{ kind: "export", renderId: r.id }} variant="ghost" size="sm" icon="file" className={ON_DARK}>Open in Editor</NewProjectButton></span>;
   }
+  // A failed Editor export is fixed and exported again from its project (ED-03 "Fix and retry").
+  if (r.editorProjectId) return editor ? <ButtonLink variant="ghost" size="sm" icon="refresh" className={ON_DARK} href={`${editor}/${r.editorProjectId}`}>Fix and retry</ButtonLink> : null;
   return <Button variant="ghost" size="sm" icon="refresh" className={ON_DARK} onClick={() => run(retryRenderAction)} loading={pending}>Retry</Button>;
 }
 
 /** CL-05 Exports: Filled, Empty, Loading and the trial limit, desktop and mobile. */
-export function ExportsPage({ slug, d, hrefs }: { slug?: string; d: ExportsData; hrefs: { studio: string; plans: string } }) {
+export function ExportsPage({ slug, d, hrefs }: { slug?: string; d: ExportsData; hrefs: { studio: string; plans: string; editor?: string } }) {
   const [error, setError] = useState<string | null>(null);
   if (!d.rows.length) {
     return (
@@ -101,7 +107,7 @@ export function ExportsPage({ slug, d, hrefs }: { slug?: string; d: ExportsData;
         {error ? <Banner tone="err" title="That didn’t work" text={error} /> : null}
       </div>
       <div role="list" aria-label="Exports" className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))]">
-        {d.rows.map((r) => <ExportCard key={r.id} r={r} action={<Actions r={r} slug={slug} onError={setError} />} />)}
+        {d.rows.map((r) => <ExportCard key={r.id} r={r} action={<Actions r={r} slug={slug} editor={hrefs.editor} onError={setError} />} />)}
       </div>
     </Motion>
   );

@@ -17,7 +17,7 @@ export default async function ExportsPreview({ searchParams }: { searchParams: P
   const d = state === "empty" ? { rows: [], trial: null } : state === "trial" ? { ...SAMPLE, trial: { used: 2, cap: 2 } } : SAMPLE;
   return (
     <AppShell current={WS} workspaces={[WS]} account={{ fullName: "Ada Okafor", email: "ada@adastudio.ng", surfaces: ["operator"] }} role="CR" extras={SAMPLE_EXTRAS} showUnbuilt active="CL-05" preview>
-      {state === "loading" ? <ExportsLoading /> : <ExportsPage d={d} hrefs={{ studio: "/dev/ui/media", plans: "#BI-02" }} />}
+      {state === "loading" ? <ExportsLoading /> : <ExportsPage d={d} hrefs={{ studio: "/dev/ui/media", plans: "#BI-02", editor: "#ED-02" }} />}
     </AppShell>
   );
 }

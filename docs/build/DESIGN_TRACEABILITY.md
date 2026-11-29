@@ -295,8 +295,8 @@ J-01, J-04, J-10 and J-11 need a publishing adapter. Until a platform is approve
 | 3 | Jobs, agents, activity, notifications | 7: APP-02, APP-03, APP-04, APP-05, APP-06, NT-01, SY-09 |
 | 4 | Media pipeline | 10: CL-01, CL-02, CL-03, CL-04, CL-05, CS-01, CS-02, CS-03, ST-06, ST-07 |
 | 5 | Licensing + creator portal | 10: LI-01, LI-02, LI-03, LI-04, LI-05, LI-06, LI-07, LI-08, LI-09, LI-10 |
-| 4S | Studio: Editor + Translate subtitles | 8: ED-01, ED-02, ED-03, ED-04, TR-01, TR-02 (subtitles), TR-03, TR-04 (subtitle versions); "Open in Editor" and "Translate" entry points |
-| 5S | Studio: consent registry, Voice Lab, dubbing | 7: ST-11 Likeness and voice, VL-01, VL-02, VL-03, VL-04, VL-05; TR-02 and TR-04 dub levels; AI-changed chip, content credentials and watermark on outputs; "Translations" licence use |
+| 4S (code 5.1) | Studio: Editor + Translate subtitles | 8: ED-01, ED-02, ED-03, ED-04, TR-01, TR-02 (subtitles), TR-03, TR-04 (subtitle versions); "Open in Editor" and "Translate" entry points |
+| 5S (code 5.2) | Studio: consent registry, Voice Lab, dubbing | 7: ST-11 Likeness and voice, VL-01, VL-02, VL-03, VL-04, VL-05; TR-02 and TR-04 dub levels; AI-changed chip, content credentials and watermark on outputs; "Translations" licence use |
 | 6 | OAuth + publishing | 6: PB-01, PB-02, PB-03, IN-01, IN-02, ST-08; AI-content disclosure at publish (platform flag locked on); publishing language versions (TR-04) |
 | 7 | Agency, client approvals, analytics | 15: PB-04, PB-05, AN-01, AN-02, AN-03, AN-04, AG-01, AG-02, AG-03, AG-04, AG-05, AG-06, CP-01, CP-02, ST-05; agent use of Studio tools; per-language analytics |
 | 8 | Billing | 8: BI-01, BI-02, BI-03, BI-04, BI-05, BI-06, BI-07, BI-08; Studio credit units and plan gates |
@@ -343,6 +343,23 @@ The product owner made Nelio Studio part of the approved scope on 20 Nov 2026, r
 - The top bar is sticky (z-index 25). The sidebar is a fixed 250 px column that stays in place at the full viewport height below the top bar.
 
 The offline copy is synced. Built in `packages/ui` (`INPUT_CLASS`, `TEXTAREA_CLASS`, `LABEL_CLASS`, `Field`, `TextareaField`, `SelectControl`, `SelectField`) and used by every form on screens built so far. The operator and Creator Portal top bars are sticky at all widths, 69 px tall, and the sidebars stick below them with their own scroll. Kept as drawn: the workspace search, the Clipping Studio "Edit with words" prompt and the code digits keep their own designs. The multi-select (Popover + Command) arrives with its first screen (Translate languages, 4S).
+
+**D-4S-4 (28 Nov 2026): fourth canvas refresh, Dark by default.** Both live canvases moved on (main 1795869265, Studio 1795862350). The product owner confirmed Dark as the default theme (D-21 reversed; CLAUDE.md updated).
+
+Built so far:
+- **Dark default and tokens:** Dark tokens from the Foundations board; Dark is the default for new visitors, the System fallback, the browser theme colour and `users.theme`. Appearance lists "Dark (default)" first.
+- **Loading states:** skeleton blocks `#DFE3EC` in Light and `#2A2F3D` in Dark.
+- **Sign-in and onboarding:** the side panel is a studio photo under a 62% overlay, with white title and dots, in both themes.
+- **Command Center:** a "Create something" / "Or start with a tool" strip of picture cards. Tools whose screens aren't built show "Coming later" with no link instead of the board's New / Beta sticker.
+- **Content Studio:** tool tiles have a picture header and keep fixed pastel icon squares in both themes; "Remix licensed content" is violet. "Original AI video" keeps its gated "Coming later" and Notify me instead of the board's "New · Open Generate", because Generate isn't built (milestone 9).
+- **Public footer:** a "Studio" column.
+- **Photo heroes:** Home (s5, 660 / 468 px), Product (s11, 460 / 328 px, with "One studio for clipping, generating, captions, approvals and publishing.") and Pricing (s6, 420 / 300 px) are full-bleed photos under a 58% overlay with white type, in both themes.
+- **Home tool row:** six tool cards under the hero, each linking to sign-up (the public site promises no tool page that isn't built).
+- **Use cases:** a 2×2 photo collage in the hero, the "Who it's for / One studio, three ways to work." cards, and photo headers on the feature cards.
+
+Checked: the public pages (Home, Product, Pricing, Use cases, Licensing, FAQ, Status, Legal, Log in, Sign up) render Dark with no horizontal overflow at 375, 768, 1024 and 1440. The app pages get the same check in the end-of-milestone check (slice 6).
+
+The Translate and Voice Lab home heroes on the Studio canvas are built with those screens.
 
 **D-M5-8 (20 Nov 2026): Studio scope notes.**
 - Studio's ST-10 clashed with Workspace settings ST-10. The owner chose ST-11 for Likeness and voice (§2 section 14).

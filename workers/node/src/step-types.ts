@@ -7,7 +7,7 @@ export interface StepContext {
   stepId: string;
   kind: string;
   runId: string;
-  run: { id: string; kind: "agent" | "process" | "render"; number: number; orgId: string; workspaceId: string; assetId: string | null; renderId: string | null };
+  run: { id: string; kind: "agent" | "process" | "render" | "edit" | "translate"; number: number; orgId: string; workspaceId: string; assetId: string | null; renderId: string | null };
   /** Null for work a person started by hand (processing an upload, rendering a clip). */
   agent: { id: string; name: string; sourceRefs: unknown; destinationRefs: unknown } | null;
   signal: AbortSignal;

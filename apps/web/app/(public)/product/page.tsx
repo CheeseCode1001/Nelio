@@ -1,6 +1,6 @@
-import { Bubble, Card, Chip, Icon, Illustration, Row, RowList, Sticker, photoSrc } from "@nelio/ui";
+import { Bubble, ButtonLink, Card, Chip, Icon, Illustration, Row, RowList, Sticker, photoSrc } from "@nelio/ui";
 import type { Metadata } from "next";
-import { Big, Eyebrow, Section, SectionHeading } from "@/components/public/blocks";
+import { Big, Eyebrow, PhotoNote, Section, SectionHeading, SplitHero } from "@/components/public/blocks";
 
 export const metadata: Metadata = { title: "How Nelio works" };
 
@@ -11,12 +11,19 @@ export const metadata: Metadata = { title: "How Nelio works" };
 export default function ProductPage() {
   return (
     <>
-      <Section center>
-        <div data-enter="" className="flex flex-col items-center gap-[18px]">
-          <Sticker fill="lime" rotate={-3}>Product tour</Sticker>
-          <Big size={72}>How Nelio works</Big>
-        </div>
-      </Section>
+      {/* Hero (canvas refresh of 29 Nov 2026): the split hero with a scored clip on the photo. */}
+      <SplitHero
+        photo={photoSrc("s14")}
+        position="center 55%"
+        label="A quiet city street at night"
+        minH={480}
+        corner={<PhotoNote avatar={photoSrc("p1")} title="Clip scored 82" sub="Ranked by Nelio AI · estimate"><Sticker fill="lime" rotate={3} size={12}>Top pick</Sticker></PhotoNote>}
+      >
+        <Sticker fill="lime" rotate={-3}>Product tour</Sticker>
+        <Big size={62} mobile={38} className="text-white">How Nelio works</Big>
+        <p className="m-0 max-w-[640px] text-lg leading-[1.55] text-white/85">One studio for clipping, generating, captions, approvals and publishing.</p>
+        <ButtonLink href="/signup" variant="cta" size="lg" arrow>Start free</ButtonLink>
+      </SplitHero>
       <Section>
         <div className="flex flex-wrap items-center gap-10">
           <div data-reveal="" className="flex-[1_1_520px] rounded-feature bg-accent p-4 md:p-7">

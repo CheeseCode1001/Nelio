@@ -131,7 +131,7 @@ MB-01–MB-13 (page 14) are a reference for the later Expo app. The PWA uses the
 | D-16 | Agency workspaces, client login and direct client approvals from launch. |
 | D-19 | Animation uses **GSAP** (`gsap`, `@gsap/react`, ScrollTrigger) as specified in `MOTION.md`, with reduced motion respected. |
 | D-20 | **Flat colour only. No gradients, glows or glassmorphism.** |
-| D-21 | **Dark theme is the default** (changed 28 Nov 2026). Light has full parity. System follows the OS. The choice is persisted. |
+| D-21 | **Dark theme is the default** (changed from Light by the product owner on 28 Nov 2026; the canvas note: "Dark is the default; every screen also supports Light and System via tokens"). Light has full parity. System follows the OS. The choice is persisted. |
 | D-22 | Every data screen has Filled, Empty (illustration) and Loading (skeleton) states plus its own states, and they must be built, not just the happy path. |
 | AS-B1 | Approval invalidation: an edit to shared media (cut, burned captions, audio) invalidates every platform's approval. An edit to one platform's text invalidates only that platform. |
 | AS-B2 | The trial starts without a payment card. |

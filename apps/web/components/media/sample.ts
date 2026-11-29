@@ -5,7 +5,7 @@ const P = (n: number) => photoSrc(`p${n}` as PhotoKey);
 
 /** Sample data for the development preview and loading state of CL-01. */
 export const MEDIA_SAMPLE: MediaData = {
-  storageUsed: "20 GB",
+  storage: { label: "20 of 100 GB", level: "ok" },
   anyUploads: true,
   licensed: 1,
   items: [

@@ -1,5 +1,5 @@
 import {
-  AgentAvatar, AvatarPhoto, Blob, ButtonLink, Chip, Icon, IPhone, Illustration, PlatformBadge, ShortScreen, Small, Sticker,
+  AgentAvatar, AvatarPhoto, Blob, ButtonLink, Chip, Icon, IPhone, Illustration, Mark, PlatformBadge, ShortScreen, Small, Sticker,
   photoSrc, type IllustrationName, type PhotoKey, type Platform,
 } from "@nelio/ui";
 import type { Metadata } from "next";
@@ -17,7 +17,7 @@ function UploadPill({ compact }: { compact?: boolean }) {
   return (
     <Link href="/signup" className={`box-border flex w-full items-center gap-2 rounded-full border-2 border-outline bg-surface-1 py-2 pl-5 pr-2 text-left no-underline shadow-[4px_4px_0_var(--n-ol)] ${compact ? "max-w-[300px]" : "max-w-[520px]"}`}>
       <span className="text-muted"><Icon name="upload" size={20} /></span>
-      <span className="grow text-[15px] text-muted">Drop a video you own, or choose a file</span>
+      <span className="min-w-0 grow truncate whitespace-nowrap text-[12.5px] text-muted md:text-[15px]">Drop a video you own</span>
       <span className="box-border inline-flex min-h-11 flex-none items-center gap-2 rounded-full border-2 border-accent bg-accent py-1.5 pl-[18px] pr-1.5 text-sm font-bold text-on-accent">
         Get clips
         <span aria-hidden="true" className="inline-flex size-[26px] items-center justify-center rounded-full bg-on-accent text-accent"><Icon name="arrowr" size={14} strokeWidth={2.6} /></span>
@@ -54,6 +54,64 @@ function PhoneFan() {
   );
 }
 
+const HERO_PHONES: { cap: string; bg: string; photo: PhotoKey; platform: Platform; score?: number; w: number; mw: number; top: number; mtop: number; mobile: boolean }[] = [
+  { cap: "5 MONEY MYTHS", bg: "#9B7BFF", photo: "p6", platform: "ig", w: 256, mw: 0, top: 72, mtop: 0, mobile: false },
+  { cap: "WAIT FOR IT", bg: "#59D8FF", photo: "p1", platform: "tt", score: 92, w: 272, mw: 150, top: 36, mtop: 34, mobile: true },
+  { cap: "I TRIED IT FOR A WEEK", bg: "#FFD43B", photo: "p10", platform: "yt", score: 99, w: 300, mw: 190, top: 0, mtop: 0, mobile: true },
+  { cap: "DON’T DO THIS", bg: "#FF7A2F", photo: "p8", platform: "ig", score: 88, w: 272, mw: 150, top: 36, mtop: 34, mobile: true },
+  { cap: "THE 50/30/20 RULE", bg: "#B6F24A", photo: "p2", platform: "tt", w: 256, mw: 0, top: 72, mtop: 0, mobile: false },
+];
+
+function HeroPhones() {
+  const row = (mobile: boolean) => (
+    <div role="img" aria-label="Five shorts made from one long video" className={mobile ? "flex w-full items-start justify-center gap-3.5 overflow-hidden pb-9 pt-5 md:hidden" : "hidden w-full items-start justify-center gap-11 overflow-hidden pb-16 pt-11 md:flex"}>
+      {HERO_PHONES.filter((p) => !mobile || p.mobile).map((p) => (
+        <div key={p.cap} className="flex-none" style={{ marginTop: mobile ? p.mtop : p.top, zIndex: p.top ? (p.top > 40 ? 3 : 4) : 5 }}>
+          <IPhone width={mobile ? p.mw : p.w}>
+            <ShortScreen photo={p.photo} caption={p.cap} bg={p.bg} score={p.score} platform={p.platform} />
+          </IPhone>
+        </div>
+      ))}
+    </div>
+  );
+  return <>{row(false)}{row(true)}</>;
+}
+
+const CONTROL: { icon: "bot" | "check" | "shield"; fill: string; title: string; text: string; cta: string; href: string }[] = [
+  { icon: "bot", fill: "#B6F24A", title: "Agents that do the work", text: "Each agent finds moments, cuts, captions and schedules inside its own budget.", cta: "Meet the agents", href: "/product" },
+  { icon: "check", fill: "#FFD43B", title: "Approvals on your phone", text: "Approve, change or stop a post from anywhere before it publishes.", cta: "How approvals work", href: "/product" },
+  { icon: "shield", fill: "#59D8FF", title: "Only content you can use", text: "Your own videos, or creators who licensed theirs to you. Nothing else.", cta: "About licensing", href: "/licensing" },
+];
+
+/** "You stay in control" (canvas refresh of 29 Nov 2026): a film-crew photo with three cards overlapping its foot. */
+function StayInControl() {
+  return (
+    <Section pad="py-10 md:py-[72px]">
+      <div className="flex flex-col">
+        <div role="img" aria-label="A film crew on set" className="relative min-h-[300px] overflow-hidden rounded-[36px] bg-surface-3 md:min-h-[440px]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- design photo, full-bleed crop */}
+          <img src={photoSrc("s11")} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 size-full object-cover object-[center_40%]" />
+          <div aria-hidden="true" className="absolute inset-0 bg-[rgba(13,14,16,0.58)]" />
+          <div className="relative flex flex-col items-center gap-3 px-5 pb-[70px] pt-10 text-center text-white md:px-10 md:pb-[120px] md:pt-16">
+            <span className="text-xs font-extrabold uppercase tracking-[0.08em] text-lime">You stay in control</span>
+            <h2 className="m-0 font-display text-[26px] font-extrabold leading-[1.08] tracking-[-0.03em] text-white md:text-[46px]">Your AI team works. You decide what goes out.</h2>
+          </div>
+        </div>
+        <div className="relative -mt-[50px] flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-1.5 md:-mt-[90px] md:overflow-visible md:px-10 md:pb-0">
+          {CONTROL.map((c) => (
+            <div key={c.title} data-reveal="" className="flex min-w-[260px] flex-[1_1_0] snap-start flex-col gap-2.5 rounded-[24px] border border-border bg-surface-1 p-5 shadow-[0_16px_40px_rgba(0,0,0,.35)] md:min-w-0">
+              <span aria-hidden="true" className="inline-flex size-11 items-center justify-center rounded-[14px] border-2 border-outline text-outline" style={{ background: c.fill }}><Icon name={c.icon} size={20} /></span>
+              <h3 className="m-0 font-display text-[19px] font-bold leading-[1.25] text-text">{c.title}</h3>
+              <p className="m-0 text-sm leading-[1.55] text-muted">{c.text}</p>
+              <div className="mt-auto pt-1"><ButtonLink href={c.href} variant="secondary" size="sm" arrow>{c.cta}</ButtonLink></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Section>
+  );
+}
+
 function FeatureRow({ eyebrow, title, text, visual, fill, flip }: { eyebrow: string; title: string; text: string; visual: ReactNode; fill: string; flip?: boolean }) {
   return (
     <div className={`flex flex-wrap items-center gap-12 ${flip ? "md:flex-row-reverse" : ""}`}>
@@ -79,21 +137,51 @@ const AVATARS: { photo: PhotoKey; ring: string; platform: Platform }[] = [
   { photo: "p6", ring: "#B6F24A", platform: "ig" }, { photo: "p8", ring: "#FF7A2F", platform: "yt" }, { photo: "p2", ring: "#9B7BFF", platform: "ig" }, { photo: "p4", ring: "#FFD43B", platform: "yt" },
 ];
 
+const HOME_TOOLS: { name: string; sub: string; icon: "scissors" | "spark" | "eye" | "zap" | "globe" | "bot"; fill: string; badge?: { label: string; fill: "lime" | "pink" } }[] = [
+  { name: "Clipping Studio", sub: "Long video in, shorts out.", icon: "scissors", fill: "#B6F24A" },
+  { name: "Generate", sub: "New video from a prompt.", icon: "spark", fill: "#FF4FB8", badge: { label: "New", fill: "lime" } },
+  { name: "Transform", sub: "Swap a face, object or scene.", icon: "eye", fill: "#59D8FF", badge: { label: "New", fill: "lime" } },
+  { name: "Voice Lab", sub: "Clone or change a voice.", icon: "zap", fill: "#FFD43B", badge: { label: "Beta", fill: "pink" } },
+  { name: "Translate", sub: "Dub into 30+ languages.", icon: "globe", fill: "#FF7A2F" },
+  { name: "Autopilot", sub: "Agents post on your schedule.", icon: "bot", fill: "#FFFFFF" },
+];
+
 /** M-01 Home. */
 export default function HomePage() {
   return (
     <>
-      {/* Hero */}
-      <Section>
-        <div data-enter="" className="flex flex-col items-center gap-[22px] text-center">
-          <Sticker fill="yellow" rotate={-3} icon="spark">Your AI content team</Sticker>
-          <Big size={76} mobile={26}>Turn one long video into <Highlight>a week of shorts.</Highlight></Big>
-          <p className="m-0 text-[19px] leading-[1.55] text-muted">
-            Nelio’s agents find the best moments, cut, caption and schedule them, only from content you own or have licensed, and only with the approvals and budgets you set.
+      {/* Hero (canvas refresh of 29 Nov 2026): the mascot tile, the headline and a row of upright phones on the page colour. */}
+      <section className="relative overflow-hidden bg-bg">
+        <div data-enter="" className="flex flex-col items-center gap-3.5 px-4 pb-2 pt-9 text-center md:gap-[18px] md:px-6 md:pb-3 md:pt-[72px]">
+          <span aria-hidden="true" className="inline-flex size-14 items-center justify-center rounded-[18px] border-2 border-outline bg-lime md:size-[68px] md:rounded-[20px]">
+            <Mark size={40} variant="black" animated className="md:hidden" />
+            <Mark size={48} variant="black" animated className="hidden md:block" />
+          </span>
+          <div className="max-w-[900px]"><Big size={76} mobile={41}>Turn one long video into <Highlight>a week of shorts.</Highlight></Big></div>
+          <p className="m-0 max-w-[620px] text-[15px] leading-[1.4] text-muted md:text-lg md:leading-[1.5]">
+            Nelio’s agents find the best moments, cut, caption and schedule them, only from content you own or have licensed, with the approvals and budgets you set.
           </p>
           <UploadPill />
-          <Small>Free plan forever · 3-day trial, no card needed</Small>
+          <span className="inline-flex items-center gap-1.5 text-[13px] text-muted"><Icon name="check" size={14} />Free plan forever · 3-day trial, no card needed</span>
         </div>
+        <HeroPhones />
+      </section>
+
+      {/* The Studio tools */}
+      <Section pad="pt-7 pb-0 md:pt-7 md:pb-0">
+        <div className="grid grid-cols-2 gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))] md:[grid-template-columns:repeat(auto-fill,minmax(170px,1fr))]">
+          {HOME_TOOLS.map((t) => (
+            <Link key={t.name} href="/signup" data-reveal="" className="relative box-border flex min-h-[136px] flex-col gap-2 rounded-[20px] border border-border bg-surface-1 p-4 no-underline">
+              {t.badge ? <span className="absolute right-3 top-3"><Sticker fill={t.badge.fill} rotate={3} size={12}>{t.badge.label}</Sticker></span> : null}
+              <span aria-hidden="true" className="inline-flex size-10 items-center justify-center rounded-xl border-2 border-outline text-outline" style={{ background: t.fill }}><Icon name={t.icon} size={18} strokeWidth={2.2} /></span>
+              <span className="mt-2 font-display text-base font-extrabold text-text">{t.name}</span>
+              <span className="text-[13px] leading-[1.4] text-muted">{t.sub}</span>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
+      <Section pad="py-0 md:py-0">
         <PhoneFan />
       </Section>
 
@@ -159,6 +247,8 @@ export default function HomePage() {
           }
         />
       </Section>
+
+      <StayInControl />
 
       {/* Turn anything into shorts */}
       <Section tone="s2">
@@ -243,12 +333,6 @@ export default function HomePage() {
             </div>
           ))}
         </div>
-      </Section>
-
-      {/* Pricing teaser */}
-      <Section tone="s2">
-        <SectionHead eyebrow="Flexible plans" title="Scale your content, not your budget." />
-        <div className="flex justify-center"><ButtonLink href="/pricing" variant="cta" arrow>See all plans</ButtonLink></div>
       </Section>
 
       {/* Final call to action */}

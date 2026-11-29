@@ -40,19 +40,19 @@
 }
 
 [data-theme="dark"] {
-  --n-bg: #0B0B14;
-  --n-s1: #15151F;
-  --n-s2: #1D1D29;
-  --n-s3: #272735;
-  --n-bd: #2A2A38;
-  --n-tx: #F5F6FA;
-  --n-mu: #A7AABD;
+  --n-bg: #0D0E10;
+  --n-s1: #16171A;
+  --n-s2: #1D1F23;
+  --n-s3: #272A2F;
+  --n-bd: #2B2E34;
+  --n-tx: #F5F6F7;
+  --n-mu: #A1A3AA;
   --n-acc: #3D63FF;
   --n-on-acc: #FFFFFF;
-  --n-acc-t: #172447;
-  --n-acc-tx: #9DB4FF;
-  --n-ink: #F5F6FA;
-  --n-on-ink: #0B0B14;
+  --n-acc-t: #18214A;
+  --n-acc-tx: #A9BDFF;
+  --n-ink: #F5F6F7;
+  --n-on-ink: #0D0E10;
   --n-lime: #B6F24A;
   --n-lime-t: #1E2A0C;
   --n-lime-tx: #B6F24A;

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AgentAvatar } from "./agent-avatar";
-import { BigTitle, Blob, Sticker, cn } from "./primitives";
+import { BigTitle, Sticker, cn } from "./primitives";
 import { gsap, useGSAP, motionAllowed } from "./motion";
 import { photoSrc, type PhotoKey } from "./photos";
 
@@ -16,7 +16,8 @@ export interface CarouselSticker {
   position: string;
 }
 
-const PANEL_BG = { lime: "bg-lime", cyan: "bg-cyan", orange: "bg-orange", pink: "bg-pink", yellow: "bg-yellow" } as const;
+/** The colour each auth screen used before the dark-default refresh; kept as a data attribute for tests and the light reference boards. */
+const PANEL_BG = { lime: "lime", cyan: "cyan", orange: "orange", pink: "pink", yellow: "yellow" } as const;
 export type PanelColor = keyof typeof PANEL_BG;
 
 function Photo({ k, className }: { k: PhotoKey; className?: string }) {
@@ -51,8 +52,10 @@ export function PhotoCarouselPanel({ color, title, photos, stickers = [], captio
   );
 
   return (
-    <aside className={cn("relative hidden flex-[1_1_480px] flex-col items-center justify-center gap-6 overflow-hidden p-12 md:flex", PANEL_BG[color])} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <Blob size={520} fill="rgba(255,255,255,0.25)" className="-right-[120px] -top-[120px]" />
+    <aside data-panel={color} className="relative hidden flex-[1_1_480px] flex-col items-center justify-center gap-6 overflow-hidden bg-[#0D0E10] p-12 md:flex" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      {/* Dark-default refresh: a studio photo under a 62% overlay, in Light and Dark alike. */}
+      <span aria-hidden="true" className="absolute inset-0"><Photo k="s1" className="object-center" /></span>
+      <span aria-hidden="true" className="absolute inset-0 bg-[rgba(13,14,16,0.62)]" />
       <div className="relative flex w-full max-w-[460px] flex-col items-center gap-[22px] text-center">
         <div className="relative w-full">
           {([["left", -8, photos[1 % n]], ["right", 7, photos[2 % n]]] as const).map(([side, rot, k]) => (
@@ -80,10 +83,10 @@ export function PhotoCarouselPanel({ color, title, photos, stickers = [], captio
         </div>
         <div className="flex items-center gap-2" aria-hidden="true">
           {photos.map((k, i) => (
-            <span key={k} className={cn("inline-block h-2.5 rounded-full", i === active ? "w-7 bg-outline" : "w-2.5 bg-[rgba(11,11,20,0.25)]")} />
+            <span key={k} className={cn("inline-block h-2.5 rounded-full", i === active ? "w-7 bg-white" : "w-2.5 bg-[rgba(255,255,255,0.35)]")} />
           ))}
         </div>
-        <BigTitle size={38} as="p" className="text-outline">{title}</BigTitle>
+        <BigTitle size={38} as="p" className="text-white">{title}</BigTitle>
       </div>
     </aside>
   );
