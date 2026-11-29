@@ -120,6 +120,11 @@ model User {
   notifications        Notification[]
   notificationPrefs    NotificationPreference[]
   pushSubscriptions    PushSubscription[]
+  consentIdentities    ConsentIdentity[]
+  consentGrantsGiven   ConsentGrant[]           @relation("GrantOwner")
+  consentGrantsHeld    ConsentGrant[]           @relation("GrantGrantee")
+  consentRequestsSent  ConsentRequest[]         @relation("RequestSender")
+  consentRequestsIn    ConsentRequest[]         @relation("RequestRecipient")
 
   @@map("users")
 }
@@ -197,6 +202,8 @@ model Workspace {
   editorProjects  EditorProject[]
   translationJobs TranslationJob[]
   glossaryTerms   GlossaryTerm[]
+  consentGrants   ConsentGrant[]
+  consentRequests ConsentRequest[]
 
   // Lets child tables carry (workspace_id, org_id) with a foreign key that proves they match.
   @@unique([id, orgId])
@@ -730,6 +737,11 @@ model MediaAsset {
   language           String            @default("en")
   estimatedCredits   Int               @default(0) @map("estimated_credits")
   actualCredits      Int               @default(0) @map("actual_credits")
+  /// Milestone 5S: the Studio tool that made this file (voice_lab, translate, transform, generate); null = uploaded.
+  madeWith           String?           @map("made_with")
+  aiChanged          Boolean           @default(false) @map("ai_changed")
+  /// none | pending | applied (B-23).
+  credentials        String            @default("none")
   uploadedByUserId   String            @map("uploaded_by_user_id") @db.Uuid
   createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -854,6 +866,10 @@ model Render {
   actualCredits    Int          @default(0) @map("actual_credits")
   storageKey       String?      @map("storage_key")
   sizeBytes        BigInt?      @map("size_bytes")
+  /// Milestone 5S: the output changes a face or voice or shows a generated person (AI-changed label).
+  aiChanged        Boolean      @default(false) @map("ai_changed")
+  /// none | pending | applied: content credentials and the invisible watermark (B-23). Released only when applied.
+  credentials      String       @default("none")
   runId            String?      @map("run_id") @db.Uuid
   createdById      String       @map("created_by_id") @db.Uuid
   createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -1235,4 +1251,122 @@ model GlossaryTerm {
 
   @@unique([workspaceId, term])
   @@map("glossary_terms")
+}
+
+/// Milestone 5S consent registry (ST-11, D-5S-3). One likeness and one voice per person; usable only once verified
+/// live (B-22). `providerRef` points at the stored voice or face model at the provider, removed on delete.
+model ConsentIdentity {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  /// likeness | voice
+  kind             String
+  /// unverified | verified | paused | deleted
+  status           String    @default("unverified")
+  /// live_selfie | live_reading
+  method           String?
+  verifiedAt       DateTime? @map("verified_at") @db.Timestamptz(6)
+  /// The spoken consent line the voice was cloned with, and when it matched.
+  consentLine      String?   @map("consent_line")
+  consentMatchedAt DateTime? @map("consent_matched_at") @db.Timestamptz(6)
+  providerRef      String?   @map("provider_ref")
+  pausedAt         DateTime? @map("paused_at") @db.Timestamptz(6)
+  deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  uses ConsentUse[]
+
+  @@unique([userId, kind])
+  @@map("consent_identities")
+}
+
+/// A grant of someone's likeness, voice or both to a person or a workspace, for a purpose, until a date.
+model ConsentGrant {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerUserId        String    @map("owner_user_id") @db.Uuid
+  granteeUserId      String?   @map("grantee_user_id") @db.Uuid
+  granteeWorkspaceId String?   @map("grantee_workspace_id") @db.Uuid
+  granteeOrgId       String?   @map("grantee_org_id") @db.Uuid
+  /// likeness, voice
+  kinds              String[]
+  purpose            String
+  expiresAt          DateTime  @map("expires_at") @db.Timestamptz(6)
+  /// active | revoked | expired
+  status             String    @default("active")
+  revokedAt          DateTime? @map("revoked_at") @db.Timestamptz(6)
+  requestId          String?   @unique @map("request_id") @db.Uuid
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner     User         @relation("GrantOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  grantee   User?        @relation("GrantGrantee", fields: [granteeUserId], references: [id], onDelete: Cascade)
+  workspace Workspace?   @relation(fields: [granteeWorkspaceId, granteeOrgId], references: [id, orgId], onDelete: Cascade)
+  uses      ConsentUse[]
+
+  @@index([ownerUserId, status])
+  @@index([granteeUserId, status])
+  @@index([granteeWorkspaceId, status])
+  @@map("consent_grants")
+}
+
+/// VL-05 "Ask for a voice": an invite from a workspace to a person, in the app and as a private link (D-5S-2).
+/// Only a hash of the link's token is kept.
+model ConsentRequest {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orgId           String    @map("org_id") @db.Uuid
+  workspaceId     String    @map("workspace_id") @db.Uuid
+  requestedById   String    @map("requested_by_id") @db.Uuid
+  recipientUserId String?   @map("recipient_user_id") @db.Uuid
+  recipientName   String    @map("recipient_name")
+  recipientEmail  String?   @map("recipient_email") @db.Citext
+  kinds           String[]
+  purpose         String
+  /// The end date asked for; the person may change it when they accept.
+  until           DateTime  @db.Timestamptz(6)
+  tokenHash       String    @unique @map("token_hash")
+  /// sent | accepted | declined | expired | canceled
+  status          String    @default("sent")
+  respondedAt     DateTime? @map("responded_at") @db.Timestamptz(6)
+  /// Where it was asked from, e.g. { translationJobId, speaker }.
+  context         Json      @default("{}")
+  expiresAt       DateTime  @map("expires_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  workspace Workspace @relation(fields: [workspaceId, orgId], references: [id, orgId], onDelete: Cascade)
+  sender    User      @relation("RequestSender", fields: [requestedById], references: [id], onDelete: Cascade)
+  recipient User?     @relation("RequestRecipient", fields: [recipientUserId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+  @@index([recipientUserId, status])
+  @@map("consent_requests")
+}
+
+/// Every use of a likeness or voice, with the output it went into. Append-only: a trigger rejects changes.
+/// No foreign keys to workspaces, so deleting a workspace never rewrites the log.
+model ConsentUse {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  identityId  String   @map("identity_id") @db.Uuid
+  grantId     String?  @map("grant_id") @db.Uuid
+  kind        String
+  orgId       String   @map("org_id") @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  usedById    String?  @map("used_by_id") @db.Uuid
+  agentId     String?  @map("agent_id") @db.Uuid
+  /// voice_lab | translate | transform | generate
+  tool        String
+  renderId    String?  @map("render_id") @db.Uuid
+  assetId     String?  @map("asset_id") @db.Uuid
+  /// What it went into, in words ("French dub of Budget myths").
+  outputLabel String   @map("output_label")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  identity ConsentIdentity @relation(fields: [identityId], references: [id], onDelete: Restrict)
+  grant    ConsentGrant?   @relation(fields: [grantId], references: [id], onDelete: Restrict)
+
+  @@index([identityId, createdAt])
+  @@index([grantId])
+  @@index([renderId])
+  @@map("consent_uses")
 }

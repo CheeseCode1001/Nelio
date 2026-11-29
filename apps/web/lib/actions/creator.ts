@@ -24,7 +24,7 @@ async function creator(): Promise<{ userId: string; creatorId: string; name: str
 
 const termsSchema = z.object({
   licenseType: z.enum(["free", "private", "paid"]),
-  allowedUses: z.array(z.enum(LICENSE_USES)).max(2),
+  allowedUses: z.array(z.enum(LICENSE_USES)).max(LICENSE_USES.length),
   platforms: z.array(z.enum(LICENSE_PLATFORMS)).max(4),
   commercial: z.boolean(),
   attribution: z.string().trim().max(ATTRIBUTION_MAX + 20),

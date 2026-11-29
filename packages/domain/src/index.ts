@@ -11,3 +11,4 @@ export * from "./licensing";
 export * from "./editor";
 export * from "./editor-export";
 export * from "./translate";
+export * from "./consent";

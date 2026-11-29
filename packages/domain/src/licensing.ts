@@ -8,8 +8,10 @@ export const LICENSE_PLATFORMS = ["instagram", "youtube", "tiktok", "facebook"] 
 export type LicensePlatform = (typeof LICENSE_PLATFORMS)[number];
 export const PLATFORM_LABEL: Record<LicensePlatform, string> = { instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok", facebook: "Facebook" };
 
-export const LICENSE_USES = ["clips", "compilations"] as const;
+/** "translations" (Milestone 5S, D-5S-4): translating the creator's videos into other languages (Translate). */
+export const LICENSE_USES = ["clips", "compilations", "translations"] as const;
 export type LicenseUse = (typeof LICENSE_USES)[number];
+export const USE_LABEL: Record<LicenseUse, string> = { clips: "Clips", compilations: "Compilations", translations: "Translations" };
 
 export const LICENSE_EDITS = ["captions", "crops", "trims"] as const;
 export type LicenseEdit = (typeof LICENSE_EDITS)[number];
@@ -144,7 +146,7 @@ export function termsSummary(t: TermsSnapshot): { platforms: string; commercial:
     attribution: t.attribution ? `Required: “${t.attribution}”` : "Not required",
     expires: t.expiresMonths === null ? "Until revoked" : `${t.expiresMonths} months after the licence starts`,
     scope: t.excludedCount > 0 ? `All videos except ${t.excludedCount} flagged` : "All videos",
-    uses: t.allowedUses.length === 2 ? "Clips and compilations" : t.allowedUses[0] === "compilations" ? "Compilations" : "Clips",
+    uses: list(LICENSE_USES.filter((u) => t.allowedUses.includes(u)).map((u, i) => (i === 0 ? USE_LABEL[u] : USE_LABEL[u].toLowerCase()))),
     edits: list(t.edits.map((e, i) => (i === 0 ? e[0]!.toUpperCase() + e.slice(1) : e))),
   };
 }
